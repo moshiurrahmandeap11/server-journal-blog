@@ -24,3 +24,28 @@ const uploadHeroImages = catchAsync(async (req: Request, res: Response) => {
 
     const images = await heroService.uploadHeroImages(slot as HeroSlot, files, alt);
 
+    sendResponse(res, {
+        httpStatusCode: status.CREATED,
+        success: true,
+        message: "Hero images uploaded successfully",
+        data: { images },
+    });
+});
+
+const deleteHeroImage = catchAsync(async (req: Request, res: Response) => {
+    const id = String(req.params.id);
+    const result = await heroService.deleteHeroImage(id);
+
+    sendResponse(res, {
+        httpStatusCode: status.OK,
+        success: true,
+        message: "Hero image deleted successfully",
+        data: result,
+    });
+});
+
+export const heroController = {
+    getHeroImages,
+    uploadHeroImages,
+    deleteHeroImage,
+};
