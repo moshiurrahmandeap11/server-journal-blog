@@ -6,9 +6,11 @@ import AppError from "./app/errorHelpers/AppError";
 import { env } from "./app/config/env";
 import { globalErrorHandler } from "./app/middleware/globalErrorHandler";
 import { notFound } from "./app/middleware/notFound";
+import { apiLimiter } from "./app/middleware/rateLimiter";
 import { IndexRoutes } from "./app/routes";
 
 const app: Application = express();
+app.set("trust proxy", 1);
 
 const allowedOrigins = env.ALLOWED_ORIGIN
     .split(",")
@@ -33,7 +35,7 @@ app.use(cookieParser());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-app.use("/api/v1", IndexRoutes);
+app.use("/api/v1", apiLimiter, IndexRoutes);
 
 app.get("/", (_req: Request, res: Response) => {
     res.status(200).json({

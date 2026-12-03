@@ -496,6 +496,61 @@ const updateBio = async (payload: {
     return prisma.journalistBio.create({ data: payload });
 };
 
+const uploadBioIntroVideo = async (file?: Express.Multer.File) => {
+    if (!file || !file.mimetype.startsWith("video/")) {
+        throw new AppError(status.BAD_REQUEST, "A valid video file is required");
+    }
+
+    const existing = await prisma.journalistBio.findFirst();
+    if (!existing) {
+        throw new AppError(
+            status.BAD_REQUEST,
+            "Save journalist bio details before uploading an intro video"
+        );
+    }
+
+    const uploaded = await cloudinaryUtils.uploadBufferToCloudinary(
+        file.buffer,
+        "journalist/intro-video",
+        "video"
+    );
+
+    if (existing.introVideoPublicId) {
+        await cloudinaryUtils
+            .deleteFromCloudinary(existing.introVideoPublicId, "video")
+            .catch(() => undefined);
+    }
+
+    return prisma.journalistBio.update({
+        where: { id: existing.id },
+        data: {
+            introVideoUrl: uploaded.secure_url,
+            introVideoPublicId: uploaded.public_id,
+        },
+    });
+};
+
+const deleteBioIntroVideo = async () => {
+    const existing = await prisma.journalistBio.findFirst();
+    if (!existing) {
+        throw new AppError(status.NOT_FOUND, "Journalist bio not found");
+    }
+
+    if (existing.introVideoPublicId) {
+        await cloudinaryUtils
+            .deleteFromCloudinary(existing.introVideoPublicId, "video")
+            .catch(() => undefined);
+    }
+
+    return prisma.journalistBio.update({
+        where: { id: existing.id },
+        data: {
+            introVideoUrl: null,
+            introVideoPublicId: null,
+        },
+    });
+};
+
 export const journalService = {
     getArticles,
     getArticleBySlug,
@@ -510,4 +565,6 @@ export const journalService = {
     deleteVideo,
     getBio,
     updateBio,
+    uploadBioIntroVideo,
+    deleteBioIntroVideo,
 };

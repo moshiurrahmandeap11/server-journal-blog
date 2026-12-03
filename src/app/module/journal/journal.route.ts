@@ -43,6 +43,8 @@ videoRouter.delete("/:id", checkAuth(Role.admin), journalController.deleteVideo)
 const bioRouter = Router();
 bioRouter.get("/", journalController.getBio);
 bioRouter.put("/", checkAuth(Role.admin), validateRequest(journalValidation.updateBio), journalController.updateBio);
+bioRouter.put("/intro-video", checkAuth(Role.admin), uploadMedia.single("video"), journalController.uploadBioIntroVideo);
+bioRouter.delete("/intro-video", checkAuth(Role.admin), journalController.deleteBioIntroVideo);
 
 export const articleRoutes = articleRouter;
 export const photoRoutes = photoRouter;

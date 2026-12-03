@@ -323,6 +323,7 @@ async function seedJournalContent(authorId: string) {
                 ],
                 email: ADMIN_EMAIL,
                 portraitUrl: "https://images.unsplash.com/photo-1570498839593-e565b39455fc?fm=jpg&q=80&w=1000&auto=format&fit=crop",
+                introVideoUrl: "https://assets.mixkit.co/videos/43499/43499-720.mp4",
             },
         });
         console.log("Seeded journalist bio.");

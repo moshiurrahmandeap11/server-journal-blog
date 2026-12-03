@@ -1,6 +1,7 @@
 import { Role } from "@prisma/client";
 import { Router } from "express";
 import { checkAuth } from "../../middleware/checkAuth";
+import { publicWriteLimiter } from "../../middleware/rateLimiter";
 import { validateRequest } from "../../middleware/validateRequest";
 import { commentController } from "./comment.controller";
 import { commentValidation } from "./comment.validation";
@@ -10,6 +11,7 @@ const router = Router();
 router.get("/", commentController.getComments);
 router.post(
     "/",
+    publicWriteLimiter,
     checkAuth(Role.user, Role.admin),
     validateRequest(commentValidation.createComment),
     commentController.createComment

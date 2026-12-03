@@ -188,6 +188,28 @@ const updateBio = catchAsync(async (req: Request, res: Response) => {
     });
 });
 
+const uploadBioIntroVideo = catchAsync(async (req: Request, res: Response) => {
+    const bio = await journalService.uploadBioIntroVideo(req.file);
+
+    sendResponse(res, {
+        httpStatusCode: status.OK,
+        success: true,
+        message: "Journalist intro video uploaded successfully",
+        data: { bio },
+    });
+});
+
+const deleteBioIntroVideo = catchAsync(async (_req: Request, res: Response) => {
+    const bio = await journalService.deleteBioIntroVideo();
+
+    sendResponse(res, {
+        httpStatusCode: status.OK,
+        success: true,
+        message: "Journalist intro video removed successfully",
+        data: { bio },
+    });
+});
+
 export const journalController = {
     getArticles,
     getArticleBySlug,
@@ -202,4 +224,6 @@ export const journalController = {
     deleteVideo,
     getBio,
     updateBio,
+    uploadBioIntroVideo,
+    deleteBioIntroVideo,
 };

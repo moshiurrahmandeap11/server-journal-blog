@@ -231,9 +231,11 @@ model JournalistBio {
   bioRu       String?
   beats       String[]
   credentials String[]
-  email       String
-  portraitUrl String?
-  updatedAt   DateTime @updatedAt
+  email              String
+  portraitUrl        String?
+  introVideoUrl      String?
+  introVideoPublicId String?
+  updatedAt          DateTime @updatedAt
 
   @@map("journalist_bio")
 }
