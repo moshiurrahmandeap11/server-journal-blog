@@ -32,7 +32,7 @@ const uploadHeroImages = async (
     alt = ""
 ) => {
     if (!files || files.length === 0) {
-        throw new AppError(status.BAD_REQUEST, "At least one image file is required");
+        throw new AppError(status.BAD_REQUEST, "At least one image or video file is required");
     }
 
     const currentMax = await prisma.heroImage.aggregate({
