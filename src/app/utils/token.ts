@@ -46,3 +46,27 @@ const getAccessToken = (payload: JwtPayload): string => {
     } as SignOptions);
 };
 
+const getRefreshToken = (payload: JwtPayload): string => {
+    return jwtUtils.createToken(
+        { ...payload, jti: crypto.randomUUID() },
+        env.REFRESH_TOKEN_SECRET,
+        { expiresIn: env.REFRESH_TOKEN_EXPIRES_IN } as SignOptions
+    );
+};
+
+const setAccessTokenCookie = (res: Response, token: string) => {
+    CookieUtils.setCookie(res, "accessToken", token, {
+        ...getBaseCookieOptions(),
+        maxAge: ms(env.ACCESS_TOKEN_EXPIRES_IN),
+    });
+};
+
+const setRefreshTokenCookie = (res: Response, token: string) => {
+    CookieUtils.setCookie(res, "refreshToken", token, {
+        ...getBaseCookieOptions(),
+        maxAge: ms(env.REFRESH_TOKEN_EXPIRES_IN),
+    });
+};
+
+const clearAuthCookies = (res: Response) => {
+    const baseOptions = getBaseCookieOptions();
