@@ -124,3 +124,42 @@ const updateAvatar = catchAsync(async (req: Request, res: Response) => {
     const userId = req.user?.userId;
     if (!userId) {
         throw new AppError(status.UNAUTHORIZED, "Unauthorized");
+    }
+
+    const user = await authService.updateAvatar(userId, req.file);
+
+    sendResponse(res, {
+        httpStatusCode: status.OK,
+        success: true,
+        message: "Profile picture updated successfully",
+        data: { user },
+    });
+});
+
+const removeAvatar = catchAsync(async (req: Request, res: Response) => {
+    const userId = req.user?.userId;
+    if (!userId) {
+        throw new AppError(status.UNAUTHORIZED, "Unauthorized");
+    }
+
+    const user = await authService.removeAvatar(userId);
+
+    sendResponse(res, {
+        httpStatusCode: status.OK,
+        success: true,
+        message: "Profile picture removed successfully",
+        data: { user },
+    });
+});
+
+export const authController = {
+    registerUser,
+    loginUser,
+    getMe,
+    refreshToken,
+    logoutUser,
+    getMySessions,
+    changePassword,
+    updateAvatar,
+    removeAvatar,
+};
