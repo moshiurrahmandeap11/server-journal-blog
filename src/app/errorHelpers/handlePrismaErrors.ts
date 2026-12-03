@@ -18,3 +18,23 @@ export const handlePrismaClientKnownRequestError = (error: Prisma.PrismaClientKn
     const meta = error.meta as Record<string, unknown> | undefined;
     const modelName = meta?.modelName as string | undefined;
     const target = meta?.target as string[] | string | undefined;
+
+    let message = "Database request error";
+    let errorPath = error.code;
+
+    switch (error.code) {
+        case "P2002": {
+            const fields = Array.isArray(target) ? target.join(", ") : (target ?? "field");
+            message = `A record with this ${fields} already exists`;
+            errorPath = String(fields);
+            break;
+        }
+        case "P2025":
+            message = modelName ? `${modelName} record not found` : "The requested record was not found";
+            break;
+        case "P2023":
+            message = "Invalid ID format provided";
+            break;
+        case "P2024":
+            message = "Database connection timed out. Please try again";
+            break;
