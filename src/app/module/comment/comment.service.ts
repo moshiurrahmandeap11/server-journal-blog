@@ -47,3 +47,52 @@ async function ensureTargetExists(targetType: CommentTargetType, targetId: strin
     if (!exists) throw new AppError(status.NOT_FOUND, "Video not found");
 }
 
+function buildCommentTree(
+    rows: Array<{
+        id: string;
+        content: string;
+        targetType: CommentTargetType;
+        targetId: string;
+        parentId: string | null;
+        createdAt: Date;
+        updatedAt: Date;
+        author: CommentAuthorView;
+    }>
+): CommentTreeNode[] {
+    const map = new Map<string, CommentTreeNode>();
+    const roots: CommentTreeNode[] = [];
+
+    for (const row of rows) {
+        map.set(row.id, { ...row, replies: [] });
+    }
+
+    for (const row of rows) {
+        const node = map.get(row.id)!;
+        if (row.parentId && map.has(row.parentId)) {
+            map.get(row.parentId)!.replies.push(node);
+        } else {
+            roots.push(node);
+        }
+    }
+
+    // Top-level comments newest-first; nested replies stay chronological (oldest-first).
+    roots.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+    return roots;
+}
+
+const getComments = async (targetType: CommentTargetType, targetId: string) => {
+    const rows = await prisma.comment.findMany({
+        where: { targetType, targetId },
+        orderBy: { createdAt: "asc" },
+        select: {
+            id: true,
+            content: true,
+            targetType: true,
+            targetId: true,
+            parentId: true,
+            createdAt: true,
+            updatedAt: true,
+            author: { select: AUTHOR_SELECT },
+        },
+    });
+
