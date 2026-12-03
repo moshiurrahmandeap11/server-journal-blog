@@ -100,3 +100,37 @@ const registerUser = async (payload: IRegisterPayload, meta?: IAuthMeta) => {
     return {
         user,
         accessToken,
+        refreshToken,
+    };
+};
+
+const loginUser = async (payload: ILoginPayload, meta?: IAuthMeta) => {
+    const rawIdentifier = (payload.identifier || payload.email || payload.username || "").trim().toLowerCase();
+
+    const user = await prisma.user.findFirst({
+        where: {
+            OR: [{ email: rawIdentifier }, { username: rawIdentifier }],
+        },
+    });
+
+    if (!user || user.isDeleted || user.status !== UserStatus.ACTIVE) {
+        throw new AppError(status.UNAUTHORIZED, "Invalid credentials");
+    }
+
+    const isPasswordValid = await bcryptUtils.compare(payload.password, user.password);
+    if (!isPasswordValid) {
+        throw new AppError(status.UNAUTHORIZED, "Invalid credentials");
+    }
+
+    const safeUser: ISafeUser = {
+        id: user.id,
+        name: user.name,
+        username: user.username,
+        email: user.email,
+        role: user.role,
+        status: user.status,
+        avatar: user.avatar,
+        bio: user.bio,
+        createdAt: user.createdAt,
+        updatedAt: user.updatedAt,
+    };
