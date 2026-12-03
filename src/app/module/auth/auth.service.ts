@@ -270,3 +270,37 @@ const logoutUser = async (refreshToken?: string) => {
 };
 
 const getMySessions = async (userId: string) => {
+    return prisma.session.findMany({
+        where: {
+            userId,
+            ...activeSessionFilter,
+            expiresAt: { gt: new Date() },
+        },
+        orderBy: { createdAt: "desc" },
+        select: {
+            id: true,
+            ipAddress: true,
+            userAgent: true,
+            lastUsedAt: true,
+            expiresAt: true,
+            createdAt: true,
+        },
+    });
+};
+
+const changePassword = async (userId: string, payload: IChangePasswordPayload) => {
+    const user = await prisma.user.findUnique({ where: { id: userId } });
+
+    if (!user || user.isDeleted || user.status !== UserStatus.ACTIVE) {
+        throw new AppError(status.UNAUTHORIZED, "User not found or inactive");
+    }
+
+    const isMatch = await bcryptUtils.compare(payload.currentPassword, user.password);
+    if (!isMatch) {
+        throw new AppError(status.BAD_REQUEST, "Current password is incorrect");
+    }
+
+    const hashedPassword = await bcryptUtils.hash(payload.newPassword);
+
+    await prisma.$transaction(async (tx) => {
+        await tx.user.update({
