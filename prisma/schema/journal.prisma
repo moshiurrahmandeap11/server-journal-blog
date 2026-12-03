@@ -48,3 +48,41 @@ model PhotoEssay {
   @@map("photo_essays")
 }
 
+model VideoDispatch {
+  id            String          @id @default(auto()) @map("_id") @db.ObjectId
+  title         String
+  titleRu       String?
+  summary       String
+  summaryRu     String?
+  sourceType    VideoSourceType @default(UPLOAD)
+  videoUrl      String
+  youtubeId     String?
+  publicId      String?
+  thumbnailUrl  String?
+  thumbPublicId String?
+  sport         SportType       @default(FOOTBALL)
+  duration      String          @default("00:30")
+  venue         String
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  @@index([sport, createdAt])
+  @@map("video_dispatches")
+}
+
+model JournalistBio {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  name        String
+  nameRu      String?
+  roleTitle   String
+  roleTitleRu String?
+  bio         String
+  bioRu       String?
+  beats       String[]
+  credentials String[]
+  email       String
+  portraitUrl String?
+  updatedAt   DateTime @updatedAt
+
+  @@map("journalist_bio")
+}
