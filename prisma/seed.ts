@@ -52,3 +52,30 @@ const INITIAL_HERO_IMAGES: Array<{
         order: 2,
     },
     {
+        slot: HeroSlot.bottomLeft,
+        imageUrl: "https://images.unsplash.com/photo-1546519638-68e109498ffc?fm=jpg&q=80&w=1200&auto=format&fit=crop",
+        alt: "Basketball",
+        order: 0,
+    },
+    {
+        slot: HeroSlot.bottomLeft,
+        imageUrl: "https://images.unsplash.com/photo-1765924705648-9a0731ac5202?fm=jpg&q=80&w=1200&auto=format&fit=crop",
+        alt: "Indoor basketball arena",
+        order: 1,
+    },
+    {
+        slot: HeroSlot.bottomLeft,
+        imageUrl: "https://images.unsplash.com/photo-1628779238951-be2c9f2a59f4?fm=jpg&q=80&w=1200&auto=format&fit=crop",
+        alt: "Basketball hoop",
+        order: 2,
+    },
+    {
+        slot: HeroSlot.bottomRight,
+        imageUrl: "https://images.unsplash.com/photo-1502904550040-7534597429ae?fm=jpg&q=80&w=1200&auto=format&fit=crop",
+        alt: "Track sprinters",
+        order: 0,
+    },
+    {
+        slot: HeroSlot.bottomRight,
+        imageUrl: "https://images.unsplash.com/photo-1474546652694-a33dd8161d66?fm=jpg&q=80&w=1200&auto=format&fit=crop",
+        alt: "Running track lanes",
