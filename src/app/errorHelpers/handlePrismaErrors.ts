@@ -38,3 +38,23 @@ export const handlePrismaClientKnownRequestError = (error: Prisma.PrismaClientKn
         case "P2024":
             message = "Database connection timed out. Please try again";
             break;
+        default: {
+            message = error.message
+                .replace(/Invalid `.*?` invocation:?\s*/i, "")
+                .split("\n")
+                .map((l) => l.trim())
+                .find((l) => l.length > 5) ?? "A database error occurred";
+        }
+    }
+
+    const errorSources: TErrorSources[] = [{ path: errorPath, message }];
+
+    return {
+        success: false,
+        statusCode,
+        message,
+        errorSources,
+    };
+};
+
+export const handlePrismaClientValidationError = (error: Prisma.PrismaClientValidationError): TErrorResponse => {
