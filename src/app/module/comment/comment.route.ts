@@ -1,0 +1,23 @@
+import { Role } from "@prisma/client";
+import { Router } from "express";
+import { checkAuth } from "../../middleware/checkAuth";
+import { validateRequest } from "../../middleware/validateRequest";
+import { commentController } from "./comment.controller";
+import { commentValidation } from "./comment.validation";
+
+const router = Router();
+
+router.get("/", commentController.getComments);
+router.post(
+    "/",
+    checkAuth(Role.user, Role.admin),
+    validateRequest(commentValidation.createComment),
+    commentController.createComment
+);
+router.delete(
+    "/:id",
+    checkAuth(Role.user, Role.admin),
+    commentController.deleteComment
+);
+
+export const commentRoutes = router;
