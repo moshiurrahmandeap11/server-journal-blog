@@ -14,6 +14,8 @@ model User {
   updatedAt  DateTime   @updatedAt
 
   sessions Session[]
+  articles Article[]
+  comments Comment[]
 
   @@map("users")
 }
