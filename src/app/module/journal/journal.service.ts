@@ -344,3 +344,82 @@ const getYouTubeMeta = async (url: string) => {
     };
 };
 
+const createVideo = async (
+    payload: {
+        title: string;
+        titleRu?: string;
+        summary: string;
+        summaryRu?: string;
+        sport: SportType;
+        sourceType: VideoSourceType;
+        youtubeUrl?: string;
+        duration?: string;
+        venue: string;
+    },
+    files?: {
+        video?: Express.Multer.File[];
+        thumbnail?: Express.Multer.File[];
+    }
+) => {
+    let thumbnailUrl: string | null = null;
+    let thumbPublicId: string | null = null;
+
+    const thumbFile = files?.thumbnail?.[0];
+    if (thumbFile) {
+        const uploadedThumb = await cloudinaryUtils.uploadBufferToCloudinary(
+            thumbFile.buffer,
+            "videos/thumbnails",
+            "image"
+        );
+        thumbnailUrl = uploadedThumb.secure_url;
+        thumbPublicId = uploadedThumb.public_id;
+    }
+
+    if (payload.sourceType === VideoSourceType.YOUTUBE) {
+        const youtubeId = payload.youtubeUrl ? extractYouTubeId(payload.youtubeUrl) : null;
+        if (!youtubeId) {
+            throw new AppError(status.BAD_REQUEST, "Valid YouTube video URL is required");
+        }
+
+        if (!thumbnailUrl) {
+            thumbnailUrl = `https://i.ytimg.com/vi/${youtubeId}/hqdefault.jpg`;
+        }
+
+        const resolvedDuration =
+            payload.duration?.trim() ||
+            (await fetchYouTubeDuration(youtubeId)) ||
+            "00:00";
+
+        return prisma.videoDispatch.create({
+            data: {
+                title: payload.title,
+                titleRu: payload.titleRu,
+                summary: payload.summary,
+                summaryRu: payload.summaryRu,
+                sport: payload.sport,
+                sourceType: VideoSourceType.YOUTUBE,
+                videoUrl: `https://www.youtube.com/watch?v=${youtubeId}`,
+                youtubeId,
+                publicId: null,
+                duration: resolvedDuration,
+                venue: payload.venue,
+                thumbnailUrl,
+                thumbPublicId,
+            },
+        });
+    }
+
+    const videoFile = files?.video?.[0];
+    if (!videoFile) {
+        throw new AppError(status.BAD_REQUEST, "Video file is required");
+    }
+
+    const uploadedVideo = await cloudinaryUtils.uploadBufferToCloudinary(
+        videoFile.buffer,
+        "videos",
+        "video"
+    );
+
+    const resolvedDuration =
+        payload.duration?.trim() || formatVideoDuration(uploadedVideo.duration);
+
