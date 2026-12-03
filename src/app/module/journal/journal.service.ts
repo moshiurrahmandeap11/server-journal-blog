@@ -423,3 +423,91 @@ const createVideo = async (
     const resolvedDuration =
         payload.duration?.trim() || formatVideoDuration(uploadedVideo.duration);
 
+    return prisma.videoDispatch.create({
+        data: {
+            title: payload.title,
+            titleRu: payload.titleRu,
+            summary: payload.summary,
+            summaryRu: payload.summaryRu,
+            sport: payload.sport,
+            sourceType: VideoSourceType.UPLOAD,
+            duration: resolvedDuration,
+            venue: payload.venue,
+            videoUrl: uploadedVideo.secure_url,
+            youtubeId: null,
+            publicId: uploadedVideo.public_id,
+            thumbnailUrl,
+            thumbPublicId,
+        },
+    });
+};
+
+const deleteVideo = async (id: string) => {
+    const existing = await prisma.videoDispatch.findUnique({ where: { id } });
+    if (!existing) {
+        throw new AppError(status.NOT_FOUND, "Video dispatch not found");
+    }
+
+    await prisma.videoDispatch.delete({ where: { id } });
+
+    if (existing.sourceType === VideoSourceType.UPLOAD) {
+        const videoPid =
+            existing.publicId ||
+            cloudinaryUtils.extractPublicIdFromUrl(existing.videoUrl);
+        if (videoPid) {
+            await cloudinaryUtils.deleteFromCloudinary(videoPid, "video").catch(() => undefined);
+        }
+    }
+
+    const thumbPid =
+        existing.thumbPublicId ||
+        (existing.thumbnailUrl && existing.thumbnailUrl.includes("cloudinary.com")
+            ? cloudinaryUtils.extractPublicIdFromUrl(existing.thumbnailUrl)
+            : null);
+    if (thumbPid) {
+        await cloudinaryUtils.deleteFromCloudinary(thumbPid, "image").catch(() => undefined);
+    }
+
+    return { id };
+};
+
+const getBio = async () => {
+    return prisma.journalistBio.findFirst();
+};
+
+const updateBio = async (payload: {
+    name: string;
+    nameRu?: string;
+    roleTitle: string;
+    roleTitleRu?: string;
+    bio: string;
+    bioRu?: string;
+    beats: string[];
+    credentials: string[];
+    email: string;
+}) => {
+    const existing = await prisma.journalistBio.findFirst();
+    if (existing) {
+        return prisma.journalistBio.update({
+            where: { id: existing.id },
+            data: payload,
+        });
+    }
+    return prisma.journalistBio.create({ data: payload });
+};
+
+export const journalService = {
+    getArticles,
+    getArticleBySlug,
+    createArticle,
+    deleteArticle,
+    getPhotos,
+    createPhoto,
+    deletePhoto,
+    getVideos,
+    getYouTubeMeta,
+    createVideo,
+    deleteVideo,
+    getBio,
+    updateBio,
+};
