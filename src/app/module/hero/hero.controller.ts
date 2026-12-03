@@ -19,7 +19,16 @@ const getHeroImages = catchAsync(async (_req: Request, res: Response) => {
 
 const uploadHeroImages = catchAsync(async (req: Request, res: Response) => {
     const { slot } = heroValidation.slotParam.parse(req.params);
-    const files = req.files as Express.Multer.File[] | undefined;
+    const uploadedFields = req.files as
+        | {
+              media?: Express.Multer.File[];
+              images?: Express.Multer.File[];
+          }
+        | Express.Multer.File[]
+        | undefined;
+    const files = Array.isArray(uploadedFields)
+        ? uploadedFields
+        : [...(uploadedFields?.media ?? []), ...(uploadedFields?.images ?? [])];
     const alt = typeof req.body?.alt === "string" ? req.body.alt : "";
 
     const images = await heroService.uploadHeroImages(slot as HeroSlot, files, alt);
