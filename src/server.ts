@@ -17,3 +17,21 @@ const bootstrap = async () => {
         console.error("Failed to start server:", error);
         process.exit(1);
     }
+};
+
+const handleExit = async () => {
+    await prisma.$disconnect();
+    if (server) {
+        server.close(() => {
+            console.log("Server closed gracefully.");
+            process.exit(0);
+        });
+    } else {
+        process.exit(0);
+    }
+};
+
+process.on("SIGTERM", handleExit);
+process.on("SIGINT", handleExit);
+
+bootstrap();
