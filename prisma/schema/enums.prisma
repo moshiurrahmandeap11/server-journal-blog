@@ -45,3 +45,8 @@ enum VideoSourceType {
   UPLOAD
   YOUTUBE
 }
+
+enum HeroMediaType {
+  IMAGE
+  VIDEO
+}
