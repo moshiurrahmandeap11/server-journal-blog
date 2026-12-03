@@ -38,8 +38,57 @@ const imageFileFilter = (
     }
 };
 
+const videoFileFilter = (
+    _req: Request,
+    file: Express.Multer.File,
+    cb: FileFilterCallback
+) => {
+    if (ALLOWED_VIDEO_TYPES.includes(file.mimetype)) {
+        cb(null, true);
+    } else {
+        cb(
+            new AppError(
+                status.BAD_REQUEST,
+                "Only MP4, WebM, and MOV videos are allowed"
+            )
+        );
+    }
+};
+
+const mediaFileFilter = (
+    _req: Request,
+    file: Express.Multer.File,
+    cb: FileFilterCallback
+) => {
+    if (
+        ALLOWED_IMAGE_TYPES.includes(file.mimetype) ||
+        ALLOWED_VIDEO_TYPES.includes(file.mimetype)
+    ) {
+        cb(null, true);
+    } else {
+        cb(
+            new AppError(
+                status.BAD_REQUEST,
+                "Only supported image or video files are allowed"
+            )
+        );
+    }
+};
+
 export const uploadImage = multer({
     storage: multer.memoryStorage(),
     limits: { fileSize: MAX_IMAGE_SIZE },
     fileFilter: imageFileFilter,
+});
+
+export const uploadVideo = multer({
+    storage: multer.memoryStorage(),
+    limits: { fileSize: MAX_VIDEO_SIZE },
+    fileFilter: videoFileFilter,
+});
+
+export const uploadMedia = multer({
+    storage: multer.memoryStorage(),
+    limits: { fileSize: MAX_VIDEO_SIZE },
+    fileFilter: mediaFileFilter,
 });
