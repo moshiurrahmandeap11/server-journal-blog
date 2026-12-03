@@ -1,0 +1,18 @@
+model Comment {
+  id         String            @id @default(auto()) @map("_id") @db.ObjectId
+  content    String
+  targetType CommentTargetType
+  targetId   String            @db.ObjectId
+  authorId   String            @db.ObjectId
+  parentId   String?           @db.ObjectId
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime          @updatedAt
+
+  author  User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  parent  Comment?  @relation("CommentReplies", fields: [parentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  replies Comment[] @relation("CommentReplies")
+
+  @@index([targetType, targetId, createdAt])
+  @@index([parentId])
+  @@map("comments")
+}
