@@ -96,3 +96,48 @@ const getComments = async (targetType: CommentTargetType, targetId: string) => {
         },
     });
 
+    return {
+        comments: buildCommentTree(rows),
+        totalCount: rows.length,
+    };
+};
+
+const createComment = async (authorId: string, payload: CreateCommentInput) => {
+    await ensureTargetExists(payload.targetType, payload.targetId);
+
+    if (payload.parentId) {
+        const parent = await prisma.comment.findUnique({
+            where: { id: payload.parentId },
+            select: { id: true, targetType: true, targetId: true },
+        });
+        if (!parent) {
+            throw new AppError(status.NOT_FOUND, "Parent comment not found");
+        }
+        if (parent.targetType !== payload.targetType || parent.targetId !== payload.targetId) {
+            throw new AppError(status.BAD_REQUEST, "Parent comment belongs to a different item");
+        }
+    }
+
+    const created = await prisma.comment.create({
+        data: {
+            content: payload.content,
+            targetType: payload.targetType,
+            targetId: payload.targetId,
+            parentId: payload.parentId ?? null,
+            authorId,
+        },
+        select: {
+            id: true,
+            content: true,
+            targetType: true,
+            targetId: true,
+            parentId: true,
+            createdAt: true,
+            updatedAt: true,
+            author: { select: AUTHOR_SELECT },
+        },
+    });
+
+    return { ...created, replies: [] as CommentTreeNode[] };
+};
+
