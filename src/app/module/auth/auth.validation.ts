@@ -12,3 +12,17 @@ const register = z.object({
     email: z.string().trim().toLowerCase().email("Invalid email address"),
     password: z.string().min(6, "Password must be at least 6 characters").max(100, "Password is too long"),
     bio: z.string().trim().max(300, "Bio must be at most 300 characters").optional(),
+    avatar: z.string().trim().url("Avatar must be a valid URL").optional(),
+});
+
+const login = z
+    .object({
+        identifier: z.string().trim().min(1).optional(),
+        email: z.string().trim().email("Invalid email address").optional(),
+        username: z.string().trim().min(1).optional(),
+        password: z.string().min(1, "Password is required"),
+    })
+    .refine((data) => Boolean(data.identifier || data.email || data.username), {
+        message: "Email or username is required",
+        path: ["identifier"],
+    });
