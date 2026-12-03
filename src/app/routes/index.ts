@@ -16,5 +16,13 @@ const router = Router();
 
 router.use("/auth", authRoutes);
 router.use("/hero", heroRoutes);
+router.use("/articles", articleRoutes);
+router.use("/photos", photoRoutes);
+router.use("/videos", videoRoutes);
+router.use("/bio", bioRoutes);
+router.use("/translate", translateRoutes);
+router.use("/settings", settingsRoutes);
+router.use("/newsletter", newsletterRoutes);
+router.use("/comments", commentRoutes);
 
 export const IndexRoutes = router;
