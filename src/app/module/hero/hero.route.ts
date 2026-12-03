@@ -10,7 +10,10 @@ router.get("/", heroController.getHeroImages);
 router.post(
     "/:slot",
     checkAuth(Role.admin),
-    uploadImage.array("images", 10),
+    uploadMedia.fields([
+        { name: "media", maxCount: 10 },
+        { name: "images", maxCount: 10 },
+    ]),
     heroController.uploadHeroImages
 );
 router.delete("/:id", checkAuth(Role.admin), heroController.deleteHeroImage);
