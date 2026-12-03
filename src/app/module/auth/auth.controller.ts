@@ -82,3 +82,45 @@ const logoutUser = catchAsync(async (req: Request, res: Response) => {
     tokenUtils.clearAuthCookies(res);
 
     sendResponse(res, {
+        httpStatusCode: status.OK,
+        success: true,
+        message: "Logged out successfully",
+    });
+});
+
+const getMySessions = catchAsync(async (req: Request, res: Response) => {
+    const userId = req.user?.userId;
+    if (!userId) {
+        throw new AppError(status.UNAUTHORIZED, "Unauthorized");
+    }
+
+    const sessions = await authService.getMySessions(userId);
+
+    sendResponse(res, {
+        httpStatusCode: status.OK,
+        success: true,
+        message: "Active sessions fetched successfully",
+        data: { sessions },
+    });
+});
+
+const changePassword = catchAsync(async (req: Request, res: Response) => {
+    const userId = req.user?.userId;
+    if (!userId) {
+        throw new AppError(status.UNAUTHORIZED, "Unauthorized");
+    }
+
+    const result = await authService.changePassword(userId, req.body);
+    tokenUtils.clearAuthCookies(res);
+
+    sendResponse(res, {
+        httpStatusCode: status.OK,
+        success: true,
+        message: result.message,
+    });
+});
+
+const updateAvatar = catchAsync(async (req: Request, res: Response) => {
+    const userId = req.user?.userId;
+    if (!userId) {
+        throw new AppError(status.UNAUTHORIZED, "Unauthorized");
