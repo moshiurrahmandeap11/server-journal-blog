@@ -1,0 +1,7 @@
+model HeroImage {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  slot      HeroSlot
+  imageUrl  String
+  publicId  String?
+  alt       String   @default("")
+  order     Int      @default(0)
