@@ -1,0 +1,31 @@
+model Article {
+  id          String          @id @default(auto()) @map("_id") @db.ObjectId
+  slug        String          @unique
+  title       String
+  titleRu     String?
+  summary     String
+  summaryRu   String?
+  content     String
+  contentRu   String?
+  coverImage          String?
+  coverPublicId       String?
+  extraImages         String[]        @default([])
+  extraImagePublicIds String[]        @default([])
+  sport               SportType       @default(FOOTBALL)
+  category    ArticleCategory @default(MATCH_REPORT)
+  readMinutes Int             @default(4)
+  dateline    String
+  featured    Boolean         @default(false)
+  published   Boolean         @default(true)
+  authorId    String          @db.ObjectId
+  publishedAt DateTime        @default(now())
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  author User @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([featured, publishedAt])
+  @@index([sport, category])
+  @@map("articles")
+}
+
