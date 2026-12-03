@@ -25,3 +25,14 @@ model SiteSettings {
   websiteUrl           String?
   updatedAt            DateTime @updatedAt
 
+  @@map("site_settings")
+}
+
+model NewsletterSubscriber {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  email     String   @unique
+  locale    String   @default("en")
+  createdAt DateTime @default(now())
+
+  @@map("newsletter_subscribers")
+}
