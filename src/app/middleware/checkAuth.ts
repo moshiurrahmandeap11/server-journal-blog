@@ -19,3 +19,24 @@ export const checkAuth = (...allowedRoles: Role[]) => {
 
             const verified = jwtUtils.verifyToken(accessToken, env.ACCESS_TOKEN_SECRET);
 
+            if (!verified.success || !verified.data) {
+                throw new AppError(status.UNAUTHORIZED, "Unauthorized access! Invalid or expired session.");
+            }
+
+            const tokenPayload = verified.data as IRequestUser;
+
+            const user = await prisma.user.findUnique({
+                where: { id: tokenPayload.userId },
+                select: {
+                    id: true,
+                    username: true,
+                    email: true,
+                    name: true,
+                    role: true,
+                    status: true,
+                    isDeleted: true,
+                },
+            });
+
+            if (!user || user.isDeleted || user.status !== UserStatus.ACTIVE) {
+                throw new AppError(status.UNAUTHORIZED, "Unauthorized access! Account is not active.");
