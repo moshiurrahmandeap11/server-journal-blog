@@ -40,3 +40,45 @@ const loginUser = catchAsync(async (req: Request, res: Response) => {
     });
 });
 
+const getMe = catchAsync(async (req: Request, res: Response) => {
+    const userId = req.user?.userId;
+    if (!userId) {
+        throw new AppError(status.UNAUTHORIZED, "Unauthorized");
+    }
+
+    const user = await authService.getMe(userId);
+
+    sendResponse(res, {
+        httpStatusCode: status.OK,
+        success: true,
+        message: "User profile fetched successfully",
+        data: { user },
+    });
+});
+
+const refreshToken = catchAsync(async (req: Request, res: Response) => {
+    const token = CookieUtils.getCookie(req, "refreshToken");
+    if (!token) {
+        throw new AppError(status.UNAUTHORIZED, "Refresh token not provided");
+    }
+
+    const result = await authService.refreshUserToken(token);
+
+    tokenUtils.setAccessTokenCookie(res, result.accessToken);
+    tokenUtils.setRefreshTokenCookie(res, result.refreshToken);
+
+    sendResponse(res, {
+        httpStatusCode: status.OK,
+        success: true,
+        message: "Tokens refreshed successfully",
+        data: { user: result.user },
+    });
+});
+
+const logoutUser = catchAsync(async (req: Request, res: Response) => {
+    const token = CookieUtils.getCookie(req, "refreshToken");
+    await authService.logoutUser(token);
+
+    tokenUtils.clearAuthCookies(res);
+
+    sendResponse(res, {
