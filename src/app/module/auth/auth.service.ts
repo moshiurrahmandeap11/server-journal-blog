@@ -338,3 +338,37 @@ const updateAvatar = async (userId: string, file?: Express.Multer.File) => {
     );
 
     const updatedUser = await prisma.user.update({
+        where: { id: userId },
+        data: {
+            avatar: uploaded.secure_url,
+        },
+        select: userSafeSelect,
+    });
+
+    const oldPublicId = existing.avatar
+        ? cloudinaryUtils.extractPublicIdFromUrl(existing.avatar)
+        : null;
+    if (oldPublicId && oldPublicId !== uploaded.public_id) {
+        await cloudinaryUtils.deleteFromCloudinary(oldPublicId, "image").catch(() => undefined);
+    }
+
+    return updatedUser;
+};
+
+const removeAvatar = async (userId: string) => {
+    const existing = await prisma.user.findUnique({
+        where: { id: userId },
+        select: { id: true, avatar: true, isDeleted: true, status: true },
+    });
+
+    if (!existing || existing.isDeleted || existing.status !== UserStatus.ACTIVE) {
+        throw new AppError(status.UNAUTHORIZED, "User not found or inactive");
+    }
+
+    const updatedUser = await prisma.user.update({
+        where: { id: userId },
+        data: {
+            avatar: null,
+        },
+        select: userSafeSelect,
+    });
