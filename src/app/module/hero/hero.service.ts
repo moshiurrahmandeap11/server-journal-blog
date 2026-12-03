@@ -91,7 +91,7 @@ const deleteHeroImage = async (id: string) => {
     });
 
     if (!existing) {
-        throw new AppError(status.NOT_FOUND, "Hero image not found");
+        throw new AppError(status.NOT_FOUND, "Hero media item not found");
     }
 
     await prisma.heroImage.delete({
@@ -104,7 +104,10 @@ const deleteHeroImage = async (id: string) => {
 
     if (publicId) {
         await cloudinaryUtils
-            .deleteFromCloudinary(publicId, "image")
+            .deleteFromCloudinary(
+                publicId,
+                existing.mediaType === HeroMediaType.VIDEO ? "video" : "image"
+            )
             .catch(() => undefined);
     }
 
