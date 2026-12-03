@@ -29,3 +29,22 @@ model Article {
   @@map("articles")
 }
 
+model PhotoEssay {
+  id         String    @id @default(auto()) @map("_id") @db.ObjectId
+  title      String
+  titleRu    String?
+  caption    String
+  captionRu  String?
+  imageUrl   String
+  publicId   String?
+  sport      SportType @default(FOOTBALL)
+  venue      String
+  takenAt    String
+  credit     String
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([sport, createdAt])
+  @@map("photo_essays")
+}
+
