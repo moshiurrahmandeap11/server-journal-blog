@@ -21,3 +21,30 @@ articleRouter.post(
 );
 articleRouter.delete("/:id", checkAuth(Role.admin), journalController.deleteArticle);
 
+const photoRouter = Router();
+photoRouter.get("/", journalController.getPhotos);
+photoRouter.post("/", checkAuth(Role.admin), uploadImage.single("image"), journalController.createPhoto);
+photoRouter.delete("/:id", checkAuth(Role.admin), journalController.deletePhoto);
+
+const videoRouter = Router();
+videoRouter.get("/", journalController.getVideos);
+videoRouter.get("/youtube-meta", checkAuth(Role.admin), journalController.getYouTubeMeta);
+videoRouter.post(
+    "/",
+    checkAuth(Role.admin),
+    uploadMedia.fields([
+        { name: "video", maxCount: 1 },
+        { name: "thumbnail", maxCount: 1 },
+    ]),
+    journalController.createVideo
+);
+videoRouter.delete("/:id", checkAuth(Role.admin), journalController.deleteVideo);
+
+const bioRouter = Router();
+bioRouter.get("/", journalController.getBio);
+bioRouter.put("/", checkAuth(Role.admin), validateRequest(journalValidation.updateBio), journalController.updateBio);
+
+export const articleRoutes = articleRouter;
+export const photoRoutes = photoRouter;
+export const videoRoutes = videoRouter;
+export const bioRoutes = bioRouter;
