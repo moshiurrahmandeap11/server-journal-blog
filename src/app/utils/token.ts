@@ -22,3 +22,27 @@ export const ms = (timeStr: string): number => {
         case "m":
             return value * 60 * 1000;
         case "h":
+            return value * 60 * 60 * 1000;
+        case "d":
+            return value * 24 * 60 * 60 * 1000;
+        default:
+            return value;
+    }
+};
+
+const getBaseCookieOptions = (): CookieOptions => {
+    const isProduction = env.NODE_ENV === "production";
+    return {
+        httpOnly: true,
+        secure: isProduction,
+        sameSite: isProduction ? "none" : "lax",
+        path: "/",
+    };
+};
+
+const getAccessToken = (payload: JwtPayload): string => {
+    return jwtUtils.createToken(payload, env.ACCESS_TOKEN_SECRET, {
+        expiresIn: env.ACCESS_TOKEN_EXPIRES_IN,
+    } as SignOptions);
+};
+
