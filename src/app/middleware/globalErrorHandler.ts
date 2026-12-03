@@ -48,3 +48,26 @@ export const globalErrorHandler = (
         stack = err.stack;
     } else if (err instanceof MulterError) {
         statusCode = status.BAD_REQUEST;
+        message = err.code === "LIMIT_FILE_SIZE" ? "File size exceeds 5MB limit" : err.message;
+        errorSources = [{ path: err.field || "file", message }];
+        stack = err.stack;
+    } else if (err instanceof AppError) {
+        statusCode = err.statusCode;
+        message = err.message;
+        errorSources = [{ path: "", message: err.message }];
+        stack = err.stack;
+    } else if (err instanceof Error) {
+        message = err.message;
+        errorSources = [{ path: "", message: err.message }];
+        stack = err.stack;
+    }
+
+    const errorResponse: TErrorResponse = {
+        success: false,
+        message,
+        errorSources,
+        stack: env.NODE_ENV === "development" ? stack : undefined,
+    };
+
+    res.status(statusCode).json(errorResponse);
+};
