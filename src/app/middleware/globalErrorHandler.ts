@@ -23,3 +23,28 @@ export const globalErrorHandler = (
         console.error("GlobalErrorHandler:", err);
     }
 
+    let statusCode: number = status.INTERNAL_SERVER_ERROR;
+    let message = "Internal Server Error";
+    let errorSources: TErrorSources[] = [];
+    let stack: string | undefined;
+
+    if (err instanceof Prisma.PrismaClientKnownRequestError) {
+        const simplified = handlePrismaClientKnownRequestError(err);
+        statusCode = simplified.statusCode ?? status.BAD_REQUEST;
+        message = simplified.message;
+        errorSources = simplified.errorSources;
+        stack = err.stack;
+    } else if (err instanceof Prisma.PrismaClientValidationError) {
+        const simplified = handlePrismaClientValidationError(err);
+        statusCode = simplified.statusCode ?? status.BAD_REQUEST;
+        message = simplified.message;
+        errorSources = simplified.errorSources;
+        stack = err.stack;
+    } else if (err instanceof ZodError) {
+        const simplified = handleZodError(err);
+        statusCode = simplified.statusCode ?? status.BAD_REQUEST;
+        message = simplified.message;
+        errorSources = simplified.errorSources;
+        stack = err.stack;
+    } else if (err instanceof MulterError) {
+        statusCode = status.BAD_REQUEST;
