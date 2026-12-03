@@ -372,3 +372,25 @@ const removeAvatar = async (userId: string) => {
         },
         select: userSafeSelect,
     });
+
+    const oldPublicId = existing.avatar
+        ? cloudinaryUtils.extractPublicIdFromUrl(existing.avatar)
+        : null;
+    if (oldPublicId) {
+        await cloudinaryUtils.deleteFromCloudinary(oldPublicId, "image").catch(() => undefined);
+    }
+
+    return updatedUser;
+};
+
+export const authService = {
+    registerUser,
+    loginUser,
+    getMe,
+    refreshUserToken,
+    logoutUser,
+    getMySessions,
+    changePassword,
+    updateAvatar,
+    removeAvatar,
+};
