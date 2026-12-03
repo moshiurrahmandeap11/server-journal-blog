@@ -52,3 +52,21 @@ model Session {
 // File: enums.prisma
 // -----------------------------------------------------
 enum Role {
+  user
+  admin
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  DELETED
+}
+
+enum HeroSlot {
+  left
+  topRight
+  bottomLeft
+  bottomRight
+}
+
+// -----------------------------------------------------
