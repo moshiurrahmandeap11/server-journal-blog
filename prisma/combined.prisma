@@ -70,3 +70,19 @@ enum HeroSlot {
 }
 
 // -----------------------------------------------------
+// File: hero.prisma
+// -----------------------------------------------------
+model HeroImage {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  slot      HeroSlot
+  imageUrl  String
+  publicId  String?
+  alt       String   @default("")
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([slot, order])
+  @@map("hero_images")
+}
+
