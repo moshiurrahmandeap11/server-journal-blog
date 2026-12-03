@@ -33,3 +33,38 @@ const uploadHeroImages = async (
     if (!files || files.length === 0) {
         throw new AppError(status.BAD_REQUEST, "At least one image file is required");
     }
+
+    const currentMax = await prisma.heroImage.aggregate({
+        where: { slot },
+        _max: { order: true },
+    });
+    const baseOrder = (currentMax._max.order ?? -1) + 1;
+
+    const uploadedResults = await Promise.all(
+        files.map((file) =>
+            cloudinaryUtils.uploadBufferToCloudinary(file.buffer, `hero/${slot}`, "image")
+        )
+    );
+
+    const created = await prisma.$transaction(
+        uploadedResults.map((uploaded, index) =>
+            prisma.heroImage.create({
+                data: {
+                    slot,
+                    imageUrl: uploaded.secure_url,
+                    publicId: uploaded.public_id,
+                    alt: alt.trim() || `${slot} image`,
+                    order: baseOrder + index,
+                },
+                select: {
+                    id: true,
+                    slot: true,
+                    imageUrl: true,
+                    alt: true,
+                    order: true,
+                    createdAt: true,
+                },
+            })
+        )
+    );
+
