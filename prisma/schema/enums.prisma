@@ -15,3 +15,33 @@ enum HeroSlot {
   bottomLeft
   bottomRight
 }
+
+enum SportType {
+  FOOTBALL
+  TENNIS
+  BASKETBALL
+  ATHLETICS
+}
+
+enum ArticleCategory {
+  MATCH_REPORT
+  TACTICAL
+  PROFILE
+  COLUMN
+}
+
+enum LogoType {
+  TEXT
+  IMAGE
+}
+
+enum CommentTargetType {
+  ARTICLE
+  PHOTO
+  VIDEO
+}
+
+enum VideoSourceType {
+  UPLOAD
+  YOUTUBE
+}
