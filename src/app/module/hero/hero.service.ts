@@ -1,4 +1,4 @@
-import { HeroSlot } from "@prisma/client";
+import { HeroMediaType, HeroSlot } from "@prisma/client";
 import status from "http-status";
 import AppError from "../../errorHelpers/AppError";
 import { prisma } from "../../lib/prisma";
@@ -10,6 +10,7 @@ const getHeroImages = async () => {
         select: {
             id: true,
             slot: true,
+            mediaType: true,
             imageUrl: true,
             alt: true,
             order: true,
