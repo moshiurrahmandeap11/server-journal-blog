@@ -330,8 +330,9 @@ async function seedJournalContent(authorId: string) {
 }
 
 async function main() {
-    await seedAdmin();
+    const admin = await seedAdmin();
     await seedHeroImages();
+    await seedJournalContent(admin.id);
 }
 
 main()
