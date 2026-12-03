@@ -169,3 +169,87 @@ const createPhoto = async (
         throw new AppError(status.BAD_REQUEST, "Photo file is required");
     }
 
+    const uploaded = await cloudinaryUtils.uploadBufferToCloudinary(
+        file.buffer,
+        "photos",
+        "image"
+    );
+
+    return prisma.photoEssay.create({
+        data: {
+            ...payload,
+            imageUrl: uploaded.secure_url,
+            publicId: uploaded.public_id,
+        },
+    });
+};
+
+const deletePhoto = async (id: string) => {
+    const existing = await prisma.photoEssay.findUnique({ where: { id } });
+    if (!existing) {
+        throw new AppError(status.NOT_FOUND, "Photo essay not found");
+    }
+
+    await prisma.photoEssay.delete({ where: { id } });
+
+    const publicId =
+        existing.publicId ||
+        cloudinaryUtils.extractPublicIdFromUrl(existing.imageUrl);
+
+    if (publicId) {
+        await cloudinaryUtils.deleteFromCloudinary(publicId, "image").catch(() => undefined);
+    }
+
+    return { id };
+};
+
+const getVideos = async (sport?: SportType) => {
+    return prisma.videoDispatch.findMany({
+        where: sport ? { sport } : undefined,
+        orderBy: { createdAt: "desc" },
+    });
+};
+
+const formatVideoDuration = (seconds?: number): string => {
+    if (!seconds || !Number.isFinite(seconds) || seconds <= 0) return "00:00";
+    const total = Math.round(seconds);
+    const hrs = Math.floor(total / 3600);
+    const mins = Math.floor((total % 3600) / 60);
+    const secs = total % 60;
+    if (hrs > 0) {
+        return `${String(hrs).padStart(2, "0")}:${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    }
+    return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+};
+
+const extractYouTubeId = (url: string): string | null => {
+    const trimmed = url.trim();
+    if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) return trimmed;
+    const match = trimmed.match(
+        /(?:youtube\.com\/(?:watch\?.*v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/
+    );
+    return match ? match[1] : null;
+};
+
+const parseIsoDurationSeconds = (iso: string): number | null => {
+    const m = iso.match(/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/i);
+    if (!m) return null;
+    const hrs = Number(m[1] || 0);
+    const mins = Number(m[2] || 0);
+    const secs = Number(m[3] || 0);
+    const total = hrs * 3600 + mins * 60 + secs;
+    return total > 0 ? total : null;
+};
+
+const fetchYouTubeDuration = async (youtubeId: string): Promise<string | null> => {
+    try {
+        const res = await fetch(`https://www.youtube.com/watch?v=${youtubeId}`, {
+            headers: {
+                "User-Agent":
+                    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36",
+                "Accept-Language": "en-US,en;q=0.9",
+            },
+            signal: AbortSignal.timeout(6000),
+        });
+        if (!res.ok) return null;
+
