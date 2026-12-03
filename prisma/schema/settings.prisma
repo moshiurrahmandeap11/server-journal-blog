@@ -1,0 +1,27 @@
+model SiteSettings {
+  id                   String   @id @default(auto()) @map("_id") @db.ObjectId
+  logoType             LogoType @default(TEXT)
+  logoText             String   @default("The Touchline")
+  logoTextRu           String?  @default("The Touchline")
+  logoImageUrl         String?
+  logoImagePublicId    String?
+  tagline              String   @default("Sports Journal")
+  taglineRu            String?  @default("Спортивный журнал")
+  footerDescription    String?  @default("Field reports, photo essays, and sideline dispatches.")
+  footerDescriptionRu  String?  @default("Репортажи с поля, фотоистории и видео с бровки.")
+  copyrightText        String   @default("2026 The Touchline | All rights reserved")
+  copyrightTextRu      String?  @default("2026 The Touchline | Все права защищены")
+  footerWordmark       String   @default("The Touchline")
+  newsletterTitle      String   @default("Field Dispatch")
+  newsletterTitleRu    String?  @default("Рассылка")
+  newsletterSubtitle   String   @default("Get new match reports and sideline dispatches.")
+  newsletterSubtitleRu String?  @default("Получайте новые отчёты о матчах и репортажи.")
+  githubUrl            String?
+  linkedinUrl          String?
+  twitterUrl           String?
+  facebookUrl          String?
+  instagramUrl         String?
+  youtubeUrl           String?
+  websiteUrl           String?
+  updatedAt            DateTime @updatedAt
+
