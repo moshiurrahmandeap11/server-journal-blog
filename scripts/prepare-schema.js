@@ -12,3 +12,17 @@ function getAllPrismaFiles(dirPath, arrayOfFiles = []) {
         if (fs.statSync(fullPath).isDirectory()) {
             arrayOfFiles = getAllPrismaFiles(fullPath, arrayOfFiles);
         } else if (entry.endsWith(".prisma") && entry !== "schema.prisma") {
+            arrayOfFiles.push(fullPath);
+        }
+    });
+
+    return arrayOfFiles;
+}
+
+console.log("Combining Prisma schema files into prisma/combined.prisma...");
+
+const mainSchemaPath = path.join(schemaDir, "schema.prisma");
+let combinedContent = "";
+
+if (fs.existsSync(mainSchemaPath)) {
+    combinedContent += fs.readFileSync(mainSchemaPath, "utf8").trimEnd() + "\n\n";
