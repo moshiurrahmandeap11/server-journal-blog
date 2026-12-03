@@ -58,3 +58,22 @@ export const handlePrismaClientKnownRequestError = (error: Prisma.PrismaClientKn
 };
 
 export const handlePrismaClientValidationError = (error: Prisma.PrismaClientValidationError): TErrorResponse => {
+    const lines = error.message
+        .replace(/Invalid `.*?` invocation:?\s*/i, "")
+        .split("\n")
+        .map((l) => l.trim())
+        .filter((l) => l.length > 0);
+
+    const fieldMatch = error.message.match(/Argument `(\w+)`/i);
+    const fieldName = fieldMatch ? fieldMatch[1] : "field";
+    const mainMessage = lines.find((l) => !l.includes("Argument") && !l.includes("→") && l.length > 10)
+        ?? lines[0]
+        ?? "Invalid data provided for this operation";
+
+    return {
+        success: false,
+        statusCode: status.BAD_REQUEST,
+        message: "Validation failed — check the data you submitted",
+        errorSources: [{ path: fieldName, message: mainMessage }],
+    };
+};
