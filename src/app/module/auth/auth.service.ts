@@ -202,3 +202,37 @@ const refreshUserToken = async (refreshToken: string) => {
         }
 
         const user = await prisma.user.findUnique({
+            where: { id: userId },
+        });
+
+        if (!user || user.isDeleted || user.status !== UserStatus.ACTIVE) {
+            throw new AppError(status.UNAUTHORIZED, "User account is inactive or deleted");
+        }
+
+        const safeUser: ISafeUser = {
+            id: user.id,
+            name: user.name,
+            username: user.username,
+            email: user.email,
+            role: user.role,
+            status: user.status,
+            avatar: user.avatar,
+            bio: user.bio,
+            createdAt: user.createdAt,
+            updatedAt: user.updatedAt,
+        };
+
+        const jwtPayload = buildTokenPayload(safeUser);
+        const newAccessToken = tokenUtils.getAccessToken(jwtPayload);
+        const newRefreshToken = tokenUtils.getRefreshToken(jwtPayload);
+        const newRefreshTokenHash = tokenUtils.hashToken(newRefreshToken);
+
+        await prisma.$transaction(async (tx) => {
+            await tx.session.delete({
+                where: { id: session.id },
+            });
+
+            await tx.session.create({
+                data: {
+                    userId: user.id,
+                    refreshToken: newRefreshTokenHash,
