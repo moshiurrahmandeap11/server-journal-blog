@@ -93,6 +93,36 @@ enum HeroSlot {
   bottomRight
 }
 
+enum SportType {
+  FOOTBALL
+  TENNIS
+  BASKETBALL
+  ATHLETICS
+}
+
+enum ArticleCategory {
+  MATCH_REPORT
+  TACTICAL
+  PROFILE
+  COLUMN
+}
+
+enum LogoType {
+  TEXT
+  IMAGE
+}
+
+enum CommentTargetType {
+  ARTICLE
+  PHOTO
+  VIDEO
+}
+
+enum VideoSourceType {
+  UPLOAD
+  YOUTUBE
+}
+
 // -----------------------------------------------------
 // File: hero.prisma
 // -----------------------------------------------------
@@ -108,5 +138,139 @@ model HeroImage {
 
   @@index([slot, order])
   @@map("hero_images")
+}
+
+// -----------------------------------------------------
+// File: journal.prisma
+// -----------------------------------------------------
+model Article {
+  id          String          @id @default(auto()) @map("_id") @db.ObjectId
+  slug        String          @unique
+  title       String
+  titleRu     String?
+  summary     String
+  summaryRu   String?
+  content     String
+  contentRu   String?
+  coverImage          String?
+  coverPublicId       String?
+  extraImages         String[]        @default([])
+  extraImagePublicIds String[]        @default([])
+  sport               SportType       @default(FOOTBALL)
+  category    ArticleCategory @default(MATCH_REPORT)
+  readMinutes Int             @default(4)
+  dateline    String
+  featured    Boolean         @default(false)
+  published   Boolean         @default(true)
+  authorId    String          @db.ObjectId
+  publishedAt DateTime        @default(now())
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  author User @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([featured, publishedAt])
+  @@index([sport, category])
+  @@map("articles")
+}
+
+model PhotoEssay {
+  id         String    @id @default(auto()) @map("_id") @db.ObjectId
+  title      String
+  titleRu    String?
+  caption    String
+  captionRu  String?
+  imageUrl   String
+  publicId   String?
+  sport      SportType @default(FOOTBALL)
+  venue      String
+  takenAt    String
+  credit     String
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([sport, createdAt])
+  @@map("photo_essays")
+}
+
+model VideoDispatch {
+  id            String          @id @default(auto()) @map("_id") @db.ObjectId
+  title         String
+  titleRu       String?
+  summary       String
+  summaryRu     String?
+  sourceType    VideoSourceType @default(UPLOAD)
+  videoUrl      String
+  youtubeId     String?
+  publicId      String?
+  thumbnailUrl  String?
+  thumbPublicId String?
+  sport         SportType       @default(FOOTBALL)
+  duration      String          @default("00:30")
+  venue         String
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  @@index([sport, createdAt])
+  @@map("video_dispatches")
+}
+
+model JournalistBio {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  name        String
+  nameRu      String?
+  roleTitle   String
+  roleTitleRu String?
+  bio         String
+  bioRu       String?
+  beats       String[]
+  credentials String[]
+  email       String
+  portraitUrl String?
+  updatedAt   DateTime @updatedAt
+
+  @@map("journalist_bio")
+}
+
+// -----------------------------------------------------
+// File: settings.prisma
+// -----------------------------------------------------
+model SiteSettings {
+  id                   String   @id @default(auto()) @map("_id") @db.ObjectId
+  logoType             LogoType @default(TEXT)
+  logoText             String   @default("The Touchline")
+  logoTextRu           String?  @default("The Touchline")
+  logoImageUrl         String?
+  logoImagePublicId    String?
+  tagline              String   @default("Sports Journal")
+  taglineRu            String?  @default("Спортивный журнал")
+  footerDescription    String?  @default("Field reports, photo essays, and sideline dispatches.")
+  footerDescriptionRu  String?  @default("Репортажи с поля, фотоистории и видео с бровки.")
+  copyrightText        String   @default("2026 The Touchline | All rights reserved")
+  copyrightTextRu      String?  @default("2026 The Touchline | Все права защищены")
+  footerWordmark       String   @default("The Touchline")
+  newsletterTitle      String   @default("Field Dispatch")
+  newsletterTitleRu    String?  @default("Рассылка")
+  newsletterSubtitle   String   @default("Get new match reports and sideline dispatches.")
+  newsletterSubtitleRu String?  @default("Получайте новые отчёты о матчах и репортажи.")
+  githubUrl            String?
+  linkedinUrl          String?
+  twitterUrl           String?
+  facebookUrl          String?
+  instagramUrl         String?
+  youtubeUrl           String?
+  websiteUrl           String?
+  updatedAt            DateTime @updatedAt
+
+  @@map("site_settings")
+}
+
+model NewsletterSubscriber {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  email     String   @unique
+  locale    String   @default("en")
+  createdAt DateTime @default(now())
+
+  @@map("newsletter_subscribers")
 }
 
