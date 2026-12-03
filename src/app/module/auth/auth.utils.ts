@@ -34,3 +34,37 @@ export const getRotatedToken = (oldRefreshTokenHash: string): Omit<IRotatedToken
     const entry = rotatedTokens.get(oldRefreshTokenHash);
     if (!entry) return null;
 
+    if (Date.now() > entry.expiresAt) {
+        rotatedTokens.delete(oldRefreshTokenHash);
+        return null;
+    }
+
+    return {
+        accessToken: entry.accessToken,
+        refreshToken: entry.refreshToken,
+        user: entry.user,
+    };
+};
+
+export const storeRotatedToken = (
+    oldRefreshTokenHash: string,
+    accessToken: string,
+    refreshToken: string,
+    user: ISafeUser
+) => {
+    rotatedTokens.set(oldRefreshTokenHash, {
+        accessToken,
+        refreshToken,
+        user,
+        expiresAt: Date.now() + ROTATED_TOKEN_TTL_MS,
+    });
+
+    if (rotatedTokens.size > 100) {
+        const now = Date.now();
+        for (const [key, value] of rotatedTokens.entries()) {
+            if (now > value.expiresAt) {
+                rotatedTokens.delete(key);
+            }
+        }
+    }
+};
