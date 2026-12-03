@@ -68,3 +68,37 @@ const uploadHeroImages = async (
         )
     );
 
+    return created;
+};
+
+const deleteHeroImage = async (id: string) => {
+    const existing = await prisma.heroImage.findUnique({
+        where: { id },
+    });
+
+    if (!existing) {
+        throw new AppError(status.NOT_FOUND, "Hero image not found");
+    }
+
+    await prisma.heroImage.delete({
+        where: { id },
+    });
+
+    const publicId =
+        existing.publicId ||
+        cloudinaryUtils.extractPublicIdFromUrl(existing.imageUrl);
+
+    if (publicId) {
+        await cloudinaryUtils
+            .deleteFromCloudinary(publicId, "image")
+            .catch(() => undefined);
+    }
+
+    return { id };
+};
+
+export const heroService = {
+    getHeroImages,
+    uploadHeroImages,
+    deleteHeroImage,
+};
