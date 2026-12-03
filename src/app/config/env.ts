@@ -23,3 +23,28 @@ interface EnvConfig {
 }
 
 const loadEnvVariables = (): EnvConfig => {
+    const requiredVars = [
+        "NODE_ENV",
+        "PORT",
+        "MONGODB_URI",
+        "ACCESS_TOKEN_SECRET",
+        "REFRESH_TOKEN_SECRET",
+        "ACCESS_TOKEN_EXPIRES_IN",
+        "REFRESH_TOKEN_EXPIRES_IN",
+        "ALLOWED_ORIGIN",
+        "CLOUDINARY_CLOUD_NAME",
+        "CLOUDINARY_API_KEY",
+        "CLOUDINARY_API_SECRET",
+        "ADMIN_EMAIL",
+        "ADMIN_USERNAME",
+        "ADMIN_PASSWORD",
+        "ADMIN_NAME",
+    ];
+
+    for (const variable of requiredVars) {
+        if (!process.env[variable]) {
+            throw new AppError(
+                status.INTERNAL_SERVER_ERROR,
+                `Environment variable ${variable} is required but not set in .env file.`
+            );
+        }
