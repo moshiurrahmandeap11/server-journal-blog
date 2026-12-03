@@ -1,4 +1,4 @@
-import { HeroSlot, PrismaClient, Role, UserStatus } from "@prisma/client";
+import { ArticleCategory, HeroSlot, PrismaClient, Role, SportType, UserStatus } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { env } from "../src/app/config/env";
 
@@ -99,7 +99,7 @@ async function seedAdmin() {
     const hashedPassword = await bcrypt.hash(ADMIN_PASSWORD, 12);
 
     if (existingAdmin) {
-        await prisma.user.update({
+        const updated = await prisma.user.update({
             where: { id: existingAdmin.id },
             data: {
                 role: Role.admin,
