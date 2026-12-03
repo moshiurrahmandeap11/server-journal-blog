@@ -48,3 +48,52 @@ const updateSettings = async (
         nextImagePublicId = null;
     }
 
+    if (logoFile) {
+        const uploaded = await cloudinaryUtils.uploadBufferToCloudinary(
+            logoFile.buffer,
+            "settings",
+            "image"
+        );
+        if (current.logoImagePublicId) {
+            await cloudinaryUtils
+                .deleteFromCloudinary(current.logoImagePublicId, "image")
+                .catch(() => undefined);
+        }
+        nextImageUrl = uploaded.secure_url;
+        nextImagePublicId = uploaded.public_id;
+    }
+
+    return prisma.siteSettings.update({
+        where: { id: current.id },
+        data: {
+            logoType: payload.logoType,
+            logoText: payload.logoText,
+            logoTextRu: payload.logoTextRu ?? null,
+            logoImageUrl: nextImageUrl,
+            logoImagePublicId: nextImagePublicId,
+            tagline: payload.tagline,
+            taglineRu: payload.taglineRu ?? null,
+            footerDescription: payload.footerDescription ?? null,
+            footerDescriptionRu: payload.footerDescriptionRu ?? null,
+            copyrightText: payload.copyrightText,
+            copyrightTextRu: payload.copyrightTextRu ?? null,
+            footerWordmark: payload.footerWordmark,
+            newsletterTitle: payload.newsletterTitle,
+            newsletterTitleRu: payload.newsletterTitleRu ?? null,
+            newsletterSubtitle: payload.newsletterSubtitle,
+            newsletterSubtitleRu: payload.newsletterSubtitleRu ?? null,
+            githubUrl: payload.githubUrl ?? null,
+            linkedinUrl: payload.linkedinUrl ?? null,
+            twitterUrl: payload.twitterUrl ?? null,
+            facebookUrl: payload.facebookUrl ?? null,
+            instagramUrl: payload.instagramUrl ?? null,
+            youtubeUrl: payload.youtubeUrl ?? null,
+            websiteUrl: payload.websiteUrl ?? null,
+        },
+    });
+};
+
+export const settingsService = {
+    getSettings,
+    updateSettings,
+};
