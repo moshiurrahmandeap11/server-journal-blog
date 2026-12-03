@@ -1,0 +1,34 @@
+import { Role, UserStatus } from "@prisma/client";
+import status from "http-status";
+import { env } from "../../config/env";
+import AppError from "../../errorHelpers/AppError";
+import { prisma } from "../../lib/prisma";
+import { bcryptUtils } from "../../utils/bcrypt";
+import { cloudinaryUtils } from "../../utils/cloudinary";
+import { jwtUtils } from "../../utils/jwt";
+import { tokenUtils } from "../../utils/token";
+import {
+    IAuthMeta,
+    IChangePasswordPayload,
+    ILoginPayload,
+    IRegisterPayload,
+    ISafeUser,
+} from "./auth.interface";
+import { acquireRefreshLock, getRotatedToken, storeRotatedToken } from "./auth.utils";
+
+const userSafeSelect = {
+    id: true,
+    name: true,
+    username: true,
+    email: true,
+    role: true,
+    status: true,
+    avatar: true,
+    bio: true,
+    createdAt: true,
+    updatedAt: true,
+} as const;
+
+const buildTokenPayload = (user: ISafeUser) => ({
+    userId: user.id,
+    username: user.username,
