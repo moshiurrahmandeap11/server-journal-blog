@@ -21,3 +21,24 @@ const uploadBufferToCloudinary = (
                 resolve(result);
             }
         );
+        stream.end(buffer);
+    });
+};
+
+const deleteFromCloudinary = async (
+    publicId: string,
+    resourceType: "image" | "video" = "image"
+) => {
+    return cloudinary.uploader.destroy(publicId, { resource_type: resourceType });
+};
+
+const extractPublicIdFromUrl = (url: string): string | null => {
+    const match = url.match(/\/upload\/(?:v\d+\/)?(.+?)(?:\.[a-zA-Z0-9]+)?$/);
+    return match ? match[1] : null;
+};
+
+export const cloudinaryUtils = {
+    uploadBufferToCloudinary,
+    deleteFromCloudinary,
+    extractPublicIdFromUrl,
+};
