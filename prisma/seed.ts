@@ -106,3 +106,30 @@ async function seedAdmin() {
                 status: UserStatus.ACTIVE,
                 isDeleted: false,
             },
+        });
+        console.log(`Admin already exists (${existingAdmin.email}). Verified role=admin & status=ACTIVE.`);
+        return;
+    }
+
+    const admin = await prisma.user.create({
+        data: {
+            name: ADMIN_NAME,
+            username: ADMIN_USERNAME,
+            email: ADMIN_EMAIL,
+            password: hashedPassword,
+            role: Role.admin,
+            status: UserStatus.ACTIVE,
+        },
+        select: {
+            id: true,
+            name: true,
+            username: true,
+            email: true,
+            role: true,
+        },
+    });
+
+    console.log("Seeded admin user:", admin);
+}
+
+async function seedHeroImages() {
