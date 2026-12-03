@@ -133,3 +133,28 @@ async function seedAdmin() {
 }
 
 async function seedHeroImages() {
+    const existingCount = await prisma.heroImage.count();
+    if (existingCount > 0) {
+        console.log(`Hero images already seeded (${existingCount} items).`);
+        return;
+    }
+
+    await prisma.heroImage.createMany({
+        data: INITIAL_HERO_IMAGES,
+    });
+    console.log(`Seeded ${INITIAL_HERO_IMAGES.length} hero images.`);
+}
+
+async function main() {
+    await seedAdmin();
+    await seedHeroImages();
+}
+
+main()
+    .catch((error) => {
+        console.error("Failed to seed database:", error);
+        process.exit(1);
+    })
+    .finally(async () => {
+        await prisma.$disconnect();
+    });
