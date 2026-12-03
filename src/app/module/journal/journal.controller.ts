@@ -99,3 +99,58 @@ const createPhoto = catchAsync(async (req: Request, res: Response) => {
     });
 });
 
+const deletePhoto = catchAsync(async (req: Request, res: Response) => {
+    const result = await journalService.deletePhoto(String(req.params.id));
+
+    sendResponse(res, {
+        httpStatusCode: status.OK,
+        success: true,
+        message: "Photo deleted successfully",
+        data: result,
+    });
+});
+
+const getVideos = catchAsync(async (req: Request, res: Response) => {
+    const sport = typeof req.query.sport === "string" && req.query.sport in SportType
+        ? (req.query.sport as SportType)
+        : undefined;
+
+    const videos = await journalService.getVideos(sport);
+
+    sendResponse(res, {
+        httpStatusCode: status.OK,
+        success: true,
+        message: "Videos fetched successfully",
+        data: { videos },
+    });
+});
+
+const getYouTubeMeta = catchAsync(async (req: Request, res: Response) => {
+    const url = typeof req.query.url === "string" ? req.query.url : "";
+    const meta = await journalService.getYouTubeMeta(url);
+
+    sendResponse(res, {
+        httpStatusCode: status.OK,
+        success: true,
+        message: "YouTube metadata fetched successfully",
+        data: meta,
+    });
+});
+
+const createVideo = catchAsync(async (req: Request, res: Response) => {
+    const parsed = journalValidation.createVideo.parse(req.body);
+    const files = req.files as {
+        video?: Express.Multer.File[];
+        thumbnail?: Express.Multer.File[];
+    } | undefined;
+
+    const video = await journalService.createVideo(parsed, files);
+
+    sendResponse(res, {
+        httpStatusCode: status.CREATED,
+        success: true,
+        message: "Video uploaded successfully",
+        data: { video },
+    });
+});
+
