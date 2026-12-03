@@ -26,3 +26,14 @@ const login = z
         message: "Email or username is required",
         path: ["identifier"],
     });
+
+const changePassword = z.object({
+    currentPassword: z.string().min(1, "Current password is required"),
+    newPassword: z.string().min(6, "New password must be at least 6 characters").max(100, "Password is too long"),
+});
+
+export const authValidation = {
+    register,
+    login,
+    changePassword,
+};
