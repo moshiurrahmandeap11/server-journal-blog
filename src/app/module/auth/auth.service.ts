@@ -304,3 +304,37 @@ const changePassword = async (userId: string, payload: IChangePasswordPayload) =
 
     await prisma.$transaction(async (tx) => {
         await tx.user.update({
+            where: { id: userId },
+            data: { password: hashedPassword },
+        });
+
+        await tx.session.updateMany({
+            where: { userId, ...activeSessionFilter },
+            data: { revokedAt: new Date() },
+        });
+    });
+
+    return { message: "Password changed successfully. Please log in again." };
+};
+
+const updateAvatar = async (userId: string, file?: Express.Multer.File) => {
+    if (!file) {
+        throw new AppError(status.BAD_REQUEST, "Profile image file is required");
+    }
+
+    const existing = await prisma.user.findUnique({
+        where: { id: userId },
+        select: { id: true, avatar: true, isDeleted: true, status: true },
+    });
+
+    if (!existing || existing.isDeleted || existing.status !== UserStatus.ACTIVE) {
+        throw new AppError(status.UNAUTHORIZED, "User not found or inactive");
+    }
+
+    const uploaded = await cloudinaryUtils.uploadBufferToCloudinary(
+        file.buffer,
+        "avatars",
+        "image"
+    );
+
+    const updatedUser = await prisma.user.update({
