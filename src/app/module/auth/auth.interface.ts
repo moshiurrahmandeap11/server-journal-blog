@@ -19,3 +19,22 @@ export interface ILoginPayload {
     email?: string;
     username?: string;
     password: string;
+}
+
+export interface IChangePasswordPayload {
+    currentPassword: string;
+    newPassword: string;
+}
+
+export interface ISafeUser {
+    id: string;
+    name: string;
+    username: string;
+    email: string;
+    role: Role;
+    status: UserStatus;
+    avatar: string | null;
+    bio: string | null;
+    createdAt: Date;
+    updatedAt: Date;
+}
