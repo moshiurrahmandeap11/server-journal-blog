@@ -70,3 +70,24 @@ const setRefreshTokenCookie = (res: Response, token: string) => {
 
 const clearAuthCookies = (res: Response) => {
     const baseOptions = getBaseCookieOptions();
+    CookieUtils.clearCookie(res, "accessToken", baseOptions);
+    CookieUtils.clearCookie(res, "refreshToken", baseOptions);
+};
+
+const hashToken = (token: string): string => {
+    return crypto.createHash("sha256").update(token).digest("hex");
+};
+
+const getExpiresAtFromDuration = (duration: string): Date => {
+    return new Date(Date.now() + ms(duration));
+};
+
+export const tokenUtils = {
+    getAccessToken,
+    getRefreshToken,
+    setAccessTokenCookie,
+    setRefreshTokenCookie,
+    clearAuthCookies,
+    hashToken,
+    getExpiresAtFromDuration,
+};
