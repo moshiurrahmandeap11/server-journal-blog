@@ -42,9 +42,18 @@ const uploadHeroImages = async (
     const baseOrder = (currentMax._max.order ?? -1) + 1;
 
     const uploadedResults = await Promise.all(
-        files.map((file) =>
-            cloudinaryUtils.uploadBufferToCloudinary(file.buffer, `hero/${slot}`, "image")
-        )
+        files.map(async (file) => {
+            const isVideo = file.mimetype.startsWith("video/");
+            const uploaded = await cloudinaryUtils.uploadBufferToCloudinary(
+                file.buffer,
+                `hero/${slot}`,
+                isVideo ? "video" : "image"
+            );
+            return {
+                mediaType: isVideo ? HeroMediaType.VIDEO : HeroMediaType.IMAGE,
+                uploaded,
+            };
+        })
     );
 
     const created = await prisma.$transaction(
