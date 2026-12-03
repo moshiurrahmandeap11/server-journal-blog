@@ -48,7 +48,7 @@ export const globalErrorHandler = (
         stack = err.stack;
     } else if (err instanceof MulterError) {
         statusCode = status.BAD_REQUEST;
-        message = err.code === "LIMIT_FILE_SIZE" ? "File size exceeds 5MB limit" : err.message;
+        message = err.code === "LIMIT_FILE_SIZE" ? "Uploaded file exceeds maximum size limit" : err.message;
         errorSources = [{ path: err.field || "file", message }];
         stack = err.stack;
     } else if (err instanceof AppError) {
