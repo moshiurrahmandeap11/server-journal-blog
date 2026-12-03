@@ -38,3 +38,21 @@ const createVideo = z.object({
     venue: z.string().trim().min(2, "Venue is required").max(100),
 });
 
+const updateBio = z.object({
+    name: z.string().trim().min(2).max(80),
+    nameRu: z.string().trim().max(80).optional(),
+    roleTitle: z.string().trim().min(2).max(100),
+    roleTitleRu: z.string().trim().max(100).optional(),
+    bio: z.string().trim().min(10).max(600),
+    bioRu: z.string().trim().max(600).optional(),
+    beats: z.array(z.string().trim().min(1)).min(1),
+    credentials: z.array(z.string().trim().min(1)).min(1),
+    email: z.string().trim().email("Invalid email address"),
+});
+
+export const journalValidation = {
+    createArticle,
+    createPhoto,
+    createVideo,
+    updateBio,
+};
