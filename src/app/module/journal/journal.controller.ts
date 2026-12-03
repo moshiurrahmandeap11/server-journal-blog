@@ -154,3 +154,52 @@ const createVideo = catchAsync(async (req: Request, res: Response) => {
     });
 });
 
+const deleteVideo = catchAsync(async (req: Request, res: Response) => {
+    const result = await journalService.deleteVideo(String(req.params.id));
+
+    sendResponse(res, {
+        httpStatusCode: status.OK,
+        success: true,
+        message: "Video deleted successfully",
+        data: result,
+    });
+});
+
+const getBio = catchAsync(async (_req: Request, res: Response) => {
+    const bio = await journalService.getBio();
+
+    sendResponse(res, {
+        httpStatusCode: status.OK,
+        success: true,
+        message: "Bio fetched successfully",
+        data: { bio },
+    });
+});
+
+const updateBio = catchAsync(async (req: Request, res: Response) => {
+    const parsed = journalValidation.updateBio.parse(req.body);
+    const bio = await journalService.updateBio(parsed);
+
+    sendResponse(res, {
+        httpStatusCode: status.OK,
+        success: true,
+        message: "Bio updated successfully",
+        data: { bio },
+    });
+});
+
+export const journalController = {
+    getArticles,
+    getArticleBySlug,
+    createArticle,
+    deleteArticle,
+    getPhotos,
+    createPhoto,
+    deletePhoto,
+    getVideos,
+    getYouTubeMeta,
+    createVideo,
+    deleteVideo,
+    getBio,
+    updateBio,
+};
