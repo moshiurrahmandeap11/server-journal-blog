@@ -253,3 +253,94 @@ const fetchYouTubeDuration = async (youtubeId: string): Promise<string | null> =
         });
         if (!res.ok) return null;
 
+        const html = await res.text();
+        const lenMatch = html.match(/"lengthSeconds":"(\d+)"/);
+        if (lenMatch) {
+            const formatted = formatVideoDuration(Number(lenMatch[1]));
+            return formatted !== "00:00" ? formatted : null;
+        }
+
+        const msMatch = html.match(/"approxDurationMs":"(\d+)"/);
+        if (msMatch) {
+            const formatted = formatVideoDuration(Number(msMatch[1]) / 1000);
+            return formatted !== "00:00" ? formatted : null;
+        }
+
+        const metaMatch = html.match(/itemprop="duration" content="([^"]+)"/);
+        if (metaMatch) {
+            const secs = parseIsoDurationSeconds(metaMatch[1]);
+            if (secs) return formatVideoDuration(secs);
+        }
+
+        return null;
+    } catch {
+        return null;
+    }
+};
+
+const fetchYouTubeTitle = async (youtubeId: string): Promise<string> => {
+    try {
+        const res = await fetch(
+            `https://www.youtube.com/oembed?url=${encodeURIComponent(
+                `https://www.youtube.com/watch?v=${youtubeId}`
+            )}&format=json`,
+            { signal: AbortSignal.timeout(5000) }
+        );
+        if (!res.ok) return "";
+        const data = (await res.json()) as { title?: string };
+        return typeof data.title === "string" ? data.title.trim().slice(0, 140) : "";
+    } catch {
+        return "";
+    }
+};
+
+const getYouTubeMeta = async (url: string) => {
+    const youtubeId = extractYouTubeId(url);
+    if (!youtubeId) {
+        throw new AppError(status.BAD_REQUEST, "Invalid YouTube URL");
+    }
+
+    const [duration, rawTitle] = await Promise.all([
+        fetchYouTubeDuration(youtubeId),
+        fetchYouTubeTitle(youtubeId),
+    ]);
+
+    let title = "";
+    let titleRu = "";
+
+    if (rawTitle) {
+        const isRussian = /[\u0400-\u04FF]/.test(rawTitle);
+        if (isRussian) {
+            titleRu = rawTitle;
+            title = await translateService
+                .translateText({
+                    text: rawTitle,
+                    sourceLang: "ru",
+                    targetLang: "en",
+                    format: "text",
+                })
+                .then((r) => r.translatedText.trim().slice(0, 140))
+                .catch(() => "");
+        } else {
+            title = rawTitle;
+            titleRu = await translateService
+                .translateText({
+                    text: rawTitle,
+                    sourceLang: "en",
+                    targetLang: "ru",
+                    format: "text",
+                })
+                .then((r) => r.translatedText.trim().slice(0, 140))
+                .catch(() => "");
+        }
+    }
+
+    return {
+        youtubeId,
+        duration: duration ?? "",
+        title,
+        titleRu,
+        thumbnailUrl: `https://i.ytimg.com/vi/${youtubeId}/hqdefault.jpg`,
+    };
+};
+
