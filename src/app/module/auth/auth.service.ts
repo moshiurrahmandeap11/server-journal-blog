@@ -66,3 +66,37 @@ const registerUser = async (payload: IRegisterPayload, meta?: IAuthMeta) => {
     const normalizedEmail = payload.email.trim().toLowerCase();
     const normalizedUsername = payload.username.trim().toLowerCase();
 
+    const existingUser = await prisma.user.findFirst({
+        where: {
+            OR: [{ email: normalizedEmail }, { username: normalizedUsername }],
+        },
+        select: { email: true, username: true },
+    });
+
+    if (existingUser) {
+        if (existingUser.email === normalizedEmail) {
+            throw new AppError(status.CONFLICT, "An account with this email already exists");
+        }
+        throw new AppError(status.CONFLICT, "This username is already taken");
+    }
+
+    const hashedPassword = await bcryptUtils.hash(payload.password);
+
+    const user = await prisma.user.create({
+        data: {
+            name: payload.name.trim(),
+            username: normalizedUsername,
+            email: normalizedEmail,
+            password: hashedPassword,
+            role: Role.user,
+            bio: payload.bio,
+            avatar: payload.avatar,
+        },
+        select: userSafeSelect,
+    });
+
+    const { accessToken, refreshToken } = await createSessionTokens(user, meta);
+
+    return {
+        user,
+        accessToken,
