@@ -130,3 +130,71 @@ async function translatePlainChunk(
     return translatedChunks.join("\n").trim();
 }
 
+async function translateHtmlContent(
+    html: string,
+    sourceLang: "en" | "ru",
+    targetLang: "en" | "ru"
+): Promise<string> {
+    // Tokenize HTML tags and text nodes so formatting tags stay intact.
+    const parts = html.split(/(<[^>]+>)/g);
+    const textIndices: number[] = [];
+    const textValues: string[] = [];
+
+    parts.forEach((part, index) => {
+        if (!part || part.startsWith("<")) return;
+        const decoded = decodeHtmlEntities(part);
+        if (decoded.trim().length === 0) return;
+        textIndices.push(index);
+        textValues.push(decoded);
+    });
+
+    if (textValues.length === 0) {
+        return html;
+    }
+
+    // Preserve boundary whitespace around inline tags while translating meaningful text together.
+    const separator = "\n[[[__TBREAK__]]]\n";
+    const leadingSpaces = textValues.map((val) => val.match(/^\s*/)?.[0] ?? "");
+    const trailingSpaces = textValues.map((val) => val.match(/\s*$/)?.[0] ?? "");
+    const trimmedValues = textValues.map((val) => val.trim());
+
+    const combined = trimmedValues.join(separator);
+    const translatedCombined = await translatePlainChunk(combined, sourceLang, targetLang);
+    const splitTranslated = translatedCombined.split(/\s*\[\[\[__TBREAK__\]\]\]\s*/g);
+
+    if (splitTranslated.length === textValues.length) {
+        textIndices.forEach((partIndex, idx) => {
+            parts[partIndex] = `${leadingSpaces[idx]}${escapeHtml(splitTranslated[idx].trim())}${trailingSpaces[idx]}`;
+        });
+        return parts.join("");
+    }
+
+    // Fallback: translate each non-empty text node independently if delimiter count shifted.
+    const individualResults = await Promise.all(
+        trimmedValues.map((val) => translatePlainChunk(val, sourceLang, targetLang))
+    );
+    textIndices.forEach((partIndex, idx) => {
+        parts[partIndex] = `${leadingSpaces[idx]}${escapeHtml(individualResults[idx].trim())}${trailingSpaces[idx]}`;
+    });
+    return parts.join("");
+}
+
+const translateText = async (payload: TranslatePayload) => {
+    try {
+        const translatedText =
+            payload.format === "html"
+                ? await translateHtmlContent(payload.text, payload.sourceLang, payload.targetLang)
+                : await translatePlainChunk(payload.text, payload.sourceLang, payload.targetLang);
+
+        return { translatedText };
+    } catch {
+        throw new AppError(
+            status.BAD_GATEWAY,
+            "Translation service is temporarily unavailable. Please try again."
+        );
+    }
+};
+
+export const translateService = {
+    translateText,
+};
