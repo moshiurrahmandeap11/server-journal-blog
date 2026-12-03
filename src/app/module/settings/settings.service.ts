@@ -1,6 +1,19 @@
+import status from "http-status";
+import AppError from "../../errorHelpers/AppError";
 import { prisma } from "../../lib/prisma";
 import { cloudinaryUtils } from "../../utils/cloudinary";
 import { UpdateSettingsInput } from "./settings.validation";
+
+function isValidIcoBuffer(buffer: Buffer, originalName: string): boolean {
+    if (!originalName.toLowerCase().endsWith(".ico")) return false;
+    return (
+        buffer.length >= 4 &&
+        buffer[0] === 0x00 &&
+        buffer[1] === 0x00 &&
+        buffer[2] === 0x01 &&
+        buffer[3] === 0x00
+    );
+}
 
 const DEFAULT_SETTINGS_DATA = {
     logoType: "TEXT" as const,
@@ -30,9 +43,21 @@ const getSettings = async () => {
 
 const updateSettings = async (
     payload: UpdateSettingsInput,
-    logoFile?: Express.Multer.File
+    files?: {
+        logoImage?: Express.Multer.File;
+        favicon?: Express.Multer.File;
+    }
 ) => {
     const current = await getSettings();
+    const logoFile = files?.logoImage;
+    const faviconFile = files?.favicon;
+
+    if (faviconFile && !isValidIcoBuffer(faviconFile.buffer, faviconFile.originalname)) {
+        throw new AppError(
+            status.BAD_REQUEST,
+            "Only .ico format is supported for favicon"
+        );
+    }
 
     let nextImageUrl = current.logoImageUrl;
     let nextImagePublicId = current.logoImagePublicId;
@@ -63,6 +88,35 @@ const updateSettings = async (
         nextImagePublicId = uploaded.public_id;
     }
 
+    let nextFaviconUrl = current.faviconUrl;
+    let nextFaviconPublicId = current.faviconPublicId;
+
+    if (payload.removeFavicon && current.faviconPublicId) {
+        await cloudinaryUtils
+            .deleteFromCloudinary(current.faviconPublicId, "image")
+            .catch(() => undefined);
+        nextFaviconUrl = null;
+        nextFaviconPublicId = null;
+    } else if (payload.removeFavicon) {
+        nextFaviconUrl = null;
+        nextFaviconPublicId = null;
+    }
+
+    if (faviconFile) {
+        const uploadedFavicon = await cloudinaryUtils.uploadBufferToCloudinary(
+            faviconFile.buffer,
+            "settings/favicon",
+            "image"
+        );
+        if (current.faviconPublicId) {
+            await cloudinaryUtils
+                .deleteFromCloudinary(current.faviconPublicId, "image")
+                .catch(() => undefined);
+        }
+        nextFaviconUrl = uploadedFavicon.secure_url;
+        nextFaviconPublicId = uploadedFavicon.public_id;
+    }
+
     return prisma.siteSettings.update({
         where: { id: current.id },
         data: {
@@ -71,6 +125,8 @@ const updateSettings = async (
             logoTextRu: payload.logoTextRu ?? null,
             logoImageUrl: nextImageUrl,
             logoImagePublicId: nextImagePublicId,
+            faviconUrl: nextFaviconUrl,
+            faviconPublicId: nextFaviconPublicId,
             tagline: payload.tagline,
             taglineRu: payload.taglineRu ?? null,
             footerDescription: payload.footerDescription ?? null,

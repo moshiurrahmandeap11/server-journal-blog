@@ -5,6 +5,8 @@ model SiteSettings {
   logoTextRu           String?  @default("The Touchline")
   logoImageUrl         String?
   logoImagePublicId    String?
+  faviconUrl           String?
+  faviconPublicId      String?
   tagline              String   @default("Sports Journal")
   taglineRu            String?  @default("Спортивный журнал")
   footerDescription    String?  @default("Field reports, photo essays, and sideline dispatches.")

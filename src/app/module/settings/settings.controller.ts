@@ -18,7 +18,16 @@ const getSettings = catchAsync(async (_req: Request, res: Response) => {
 
 const updateSettings = catchAsync(async (req: Request, res: Response) => {
     const parsed = settingsValidation.updateSettings.parse(req.body);
-    const settings = await settingsService.updateSettings(parsed, req.file);
+    const files = req.files as
+        | {
+              logoImage?: Express.Multer.File[];
+              favicon?: Express.Multer.File[];
+          }
+        | undefined;
+    const settings = await settingsService.updateSettings(parsed, {
+        logoImage: files?.logoImage?.[0],
+        favicon: files?.favicon?.[0],
+    });
 
     sendResponse(res, {
         httpStatusCode: status.OK,

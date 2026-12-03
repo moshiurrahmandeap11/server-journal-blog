@@ -18,6 +18,15 @@ const ALLOWED_VIDEO_TYPES = [
     "video/quicktime",
 ];
 
+const ALLOWED_ICO_TYPES = [
+    "image/x-icon",
+    "image/vnd.microsoft.icon",
+    "image/ico",
+    "application/ico",
+    "application/octet-stream",
+    "",
+];
+
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024; // 5MB
 const MAX_VIDEO_SIZE = 100 * 1024 * 1024; // 100MB (Cloudinary free plan video ceiling)
 
@@ -87,8 +96,46 @@ export const uploadVideo = multer({
     fileFilter: videoFileFilter,
 });
 
+const settingsMediaFileFilter = (
+    _req: Request,
+    file: Express.Multer.File,
+    cb: FileFilterCallback
+) => {
+    if (file.fieldname === "favicon") {
+        const isIcoName = file.originalname.toLowerCase().endsWith(".ico");
+        if (isIcoName && ALLOWED_ICO_TYPES.includes(file.mimetype)) {
+            cb(null, true);
+        } else {
+            cb(
+                new AppError(
+                    status.BAD_REQUEST,
+                    "Only .ico format is supported for favicon"
+                )
+            );
+        }
+        return;
+    }
+
+    if (ALLOWED_IMAGE_TYPES.includes(file.mimetype)) {
+        cb(null, true);
+    } else {
+        cb(
+            new AppError(
+                status.BAD_REQUEST,
+                "Only JPEG, PNG, WebP, GIF, and SVG images are allowed"
+            )
+        );
+    }
+};
+
 export const uploadMedia = multer({
     storage: multer.memoryStorage(),
     limits: { fileSize: MAX_VIDEO_SIZE },
     fileFilter: mediaFileFilter,
+});
+
+export const uploadSettingsMedia = multer({
+    storage: multer.memoryStorage(),
+    limits: { fileSize: MAX_IMAGE_SIZE },
+    fileFilter: settingsMediaFileFilter,
 });

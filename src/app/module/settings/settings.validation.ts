@@ -53,6 +53,9 @@ const updateSettings = z.object({
     removeLogoImage: z
         .union([z.boolean(), z.string().transform((v) => v === "true")])
         .optional(),
+    removeFavicon: z
+        .union([z.boolean(), z.string().transform((v) => v === "true")])
+        .optional(),
 });
 
 export type UpdateSettingsInput = z.infer<typeof updateSettings>;
