@@ -57,18 +57,22 @@ const uploadHeroImages = async (
     );
 
     const created = await prisma.$transaction(
-        uploadedResults.map((uploaded, index) =>
+        uploadedResults.map(({ mediaType, uploaded }, index) =>
             prisma.heroImage.create({
                 data: {
                     slot,
+                    mediaType,
                     imageUrl: uploaded.secure_url,
                     publicId: uploaded.public_id,
-                    alt: alt.trim() || `${slot} image`,
+                    alt:
+                        alt.trim() ||
+                        `${slot} ${mediaType === HeroMediaType.VIDEO ? "video" : "image"}`,
                     order: baseOrder + index,
                 },
                 select: {
                     id: true,
                     slot: true,
+                    mediaType: true,
                     imageUrl: true,
                     alt: true,
                     order: true,
