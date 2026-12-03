@@ -168,3 +168,37 @@ const refreshUserToken = async (refreshToken: string) => {
     const release = await acquireRefreshLock(refreshTokenHash);
 
     try {
+        const lockedRotation = getRotatedToken(refreshTokenHash);
+        if (lockedRotation) {
+            return lockedRotation;
+        }
+
+        const verified = jwtUtils.verifyToken(refreshToken, env.REFRESH_TOKEN_SECRET);
+        if (!verified.success || !verified.data) {
+            throw new AppError(status.UNAUTHORIZED, "Invalid or expired refresh token");
+        }
+
+        const { userId } = verified.data as { userId: string };
+
+        const session = await prisma.session.findUnique({
+            where: { refreshToken: refreshTokenHash },
+        });
+
+        // Reuse detection: valid JWT but no matching session -> revoke all active sessions for this user
+        if (!session) {
+            await prisma.session.updateMany({
+                where: { userId, ...activeSessionFilter },
+                data: { revokedAt: new Date() },
+            });
+            throw new AppError(status.UNAUTHORIZED, "Session invalidated. Please log in again.");
+        }
+
+        if (session.revokedAt) {
+            throw new AppError(status.UNAUTHORIZED, "Session has been revoked. Please log in again.");
+        }
+
+        if (session.expiresAt < new Date()) {
+            throw new AppError(status.UNAUTHORIZED, "Session has expired. Please log in again.");
+        }
+
+        const user = await prisma.user.findUnique({
