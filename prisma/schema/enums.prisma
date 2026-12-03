@@ -10,3 +10,8 @@ enum UserStatus {
 }
 
 enum HeroSlot {
+  left
+  topRight
+  bottomLeft
+  bottomRight
+}
