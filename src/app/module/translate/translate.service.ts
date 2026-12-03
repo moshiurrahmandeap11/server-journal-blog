@@ -67,3 +67,66 @@ async function callGoogleGtx(
         body: body.toString(),
     });
 
+    if (!response.ok) {
+        throw new Error(`Google gtx responded with ${response.status}`);
+    }
+
+    const payload = (await response.json()) as unknown[];
+    const segments = Array.isArray(payload[0]) ? (payload[0] as unknown[][]) : [];
+    const joined = segments
+        .map((seg) => (Array.isArray(seg) && typeof seg[0] === "string" ? seg[0] : ""))
+        .join("");
+
+    if (!joined.trim() && text.trim()) {
+        throw new Error("Empty translation received");
+    }
+
+    return joined;
+}
+
+async function callMyMemory(
+    text: string,
+    sourceLang: "en" | "ru",
+    targetLang: "en" | "ru"
+): Promise<string> {
+    const chunks = splitTextChunks(text, 450);
+    const out: string[] = [];
+
+    for (const chunk of chunks) {
+        const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(chunk)}&langpair=${sourceLang}|${targetLang}`;
+        const response = await fetch(url);
+        if (!response.ok) {
+            throw new Error(`MyMemory responded with ${response.status}`);
+        }
+        const json = (await response.json()) as {
+            responseData?: { translatedText?: string };
+        };
+        const translated = json.responseData?.translatedText;
+        if (!translated) {
+            throw new Error("Empty translation from MyMemory");
+        }
+        out.push(translated);
+    }
+
+    return out.join(" ");
+}
+
+async function translatePlainChunk(
+    text: string,
+    sourceLang: "en" | "ru",
+    targetLang: "en" | "ru"
+): Promise<string> {
+    const chunks = splitTextChunks(text, 3500);
+    const translatedChunks: string[] = [];
+
+    for (const chunk of chunks) {
+        try {
+            translatedChunks.push(await callGoogleGtx(chunk, sourceLang, targetLang));
+        } catch {
+            translatedChunks.push(await callMyMemory(chunk, sourceLang, targetLang));
+        }
+    }
+
+    return translatedChunks.join("\n").trim();
+}
+
