@@ -20,6 +20,7 @@ interface EnvConfig {
     ADMIN_USERNAME: string;
     ADMIN_PASSWORD: string;
     ADMIN_NAME: string;
+    COOKIE_DOMAIN?: string;
 }
 
 const loadEnvVariables = (): EnvConfig => {
@@ -66,6 +67,7 @@ const loadEnvVariables = (): EnvConfig => {
         ADMIN_USERNAME: process.env.ADMIN_USERNAME as string,
         ADMIN_PASSWORD: process.env.ADMIN_PASSWORD as string,
         ADMIN_NAME: process.env.ADMIN_NAME as string,
+        COOKIE_DOMAIN: process.env.COOKIE_DOMAIN?.trim() || undefined,
     };
 };
 

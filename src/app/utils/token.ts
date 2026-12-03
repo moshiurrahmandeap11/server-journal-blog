@@ -37,6 +37,7 @@ const getBaseCookieOptions = (): CookieOptions => {
         secure: isProduction,
         sameSite: isProduction ? "none" : "lax",
         path: "/",
+        ...(env.COOKIE_DOMAIN ? { domain: env.COOKIE_DOMAIN } : {}),
     };
 };
 
