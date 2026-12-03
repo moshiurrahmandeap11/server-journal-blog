@@ -51,3 +51,51 @@ const createArticle = catchAsync(async (req: Request, res: Response) => {
     const coverFile = files?.thumbnail?.[0] ?? files?.cover?.[0];
     const extraFiles = files?.extraImages ?? [];
 
+    const article = await journalService.createArticle(authorId, parsed, coverFile, extraFiles);
+
+    sendResponse(res, {
+        httpStatusCode: status.CREATED,
+        success: true,
+        message: "Article published successfully",
+        data: { article },
+    });
+});
+
+const deleteArticle = catchAsync(async (req: Request, res: Response) => {
+    const result = await journalService.deleteArticle(String(req.params.id));
+
+    sendResponse(res, {
+        httpStatusCode: status.OK,
+        success: true,
+        message: "Article deleted successfully",
+        data: result,
+    });
+});
+
+const getPhotos = catchAsync(async (req: Request, res: Response) => {
+    const sport = typeof req.query.sport === "string" && req.query.sport in SportType
+        ? (req.query.sport as SportType)
+        : undefined;
+
+    const photos = await journalService.getPhotos(sport);
+
+    sendResponse(res, {
+        httpStatusCode: status.OK,
+        success: true,
+        message: "Photos fetched successfully",
+        data: { photos },
+    });
+});
+
+const createPhoto = catchAsync(async (req: Request, res: Response) => {
+    const parsed = journalValidation.createPhoto.parse(req.body);
+    const photo = await journalService.createPhoto(parsed, req.file);
+
+    sendResponse(res, {
+        httpStatusCode: status.CREATED,
+        success: true,
+        message: "Photo uploaded successfully",
+        data: { photo },
+    });
+});
+
