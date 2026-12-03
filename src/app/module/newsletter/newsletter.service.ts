@@ -23,3 +23,27 @@ const subscribe = async (email: string, locale: string) => {
     return { subscriber, alreadySubscribed: false };
 };
 
+const listSubscribers = async () => {
+    return prisma.newsletterSubscriber.findMany({
+        orderBy: { createdAt: "desc" },
+    });
+};
+
+const removeSubscriber = async (id: string) => {
+    const existing = await prisma.newsletterSubscriber.findUnique({
+        where: { id },
+    });
+
+    if (!existing) {
+        throw new AppError(status.NOT_FOUND, "Subscriber not found");
+    }
+
+    await prisma.newsletterSubscriber.delete({ where: { id } });
+    return { deletedId: id };
+};
+
+export const newsletterService = {
+    subscribe,
+    listSubscribers,
+    removeSubscriber,
+};
