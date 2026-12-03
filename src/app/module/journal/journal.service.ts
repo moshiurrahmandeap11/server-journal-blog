@@ -82,3 +82,90 @@ const createArticle = async (
         coverPublicId = uploaded.public_id;
     }
 
+    const uploadedExtras = extraFiles.length > 0
+        ? await Promise.all(
+            extraFiles.map((file) =>
+                cloudinaryUtils.uploadBufferToCloudinary(file.buffer, "articles/gallery", "image")
+            )
+        )
+        : [];
+
+    const extraImages = uploadedExtras.map((item) => item.secure_url);
+    const extraImagePublicIds = uploadedExtras.map((item) => item.public_id);
+
+    return prisma.article.create({
+        data: {
+            ...payload,
+            slug: baseSlug,
+            coverImage,
+            coverPublicId,
+            extraImages,
+            extraImagePublicIds,
+            authorId,
+        },
+        include: {
+            author: {
+                select: { id: true, name: true, username: true, avatar: true },
+            },
+        },
+    });
+};
+
+const deleteArticle = async (id: string) => {
+    const existing = await prisma.article.findUnique({ where: { id } });
+    if (!existing) {
+        throw new AppError(status.NOT_FOUND, "Article not found");
+    }
+
+    await prisma.article.delete({ where: { id } });
+
+    const publicId =
+        existing.coverPublicId ||
+        (existing.coverImage ? cloudinaryUtils.extractPublicIdFromUrl(existing.coverImage) : null);
+
+    if (publicId) {
+        await cloudinaryUtils.deleteFromCloudinary(publicId, "image").catch(() => undefined);
+    }
+
+    const extraPids =
+        existing.extraImagePublicIds?.length > 0
+            ? existing.extraImagePublicIds
+            : (existing.extraImages ?? [])
+                .map((url) => cloudinaryUtils.extractPublicIdFromUrl(url))
+                .filter((pid): pid is string => Boolean(pid));
+
+    if (extraPids.length > 0) {
+        await Promise.all(
+            extraPids.map((pid) =>
+                cloudinaryUtils.deleteFromCloudinary(pid, "image").catch(() => undefined)
+            )
+        );
+    }
+
+    return { id };
+};
+
+const getPhotos = async (sport?: SportType) => {
+    return prisma.photoEssay.findMany({
+        where: sport ? { sport } : undefined,
+        orderBy: { createdAt: "desc" },
+    });
+};
+
+const createPhoto = async (
+    payload: {
+        title: string;
+        titleRu?: string;
+        caption: string;
+        captionRu?: string;
+        sport: SportType;
+        venue: string;
+        takenAt: string;
+        credit: string;
+    },
+    file?: Express.Multer.File
+) => {
+    if (!file) {
+        throw new AppError(status.BAD_REQUEST, "Photo file is required");
+    }
+
