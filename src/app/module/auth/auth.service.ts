@@ -236,3 +236,37 @@ const refreshUserToken = async (refreshToken: string) => {
                 data: {
                     userId: user.id,
                     refreshToken: newRefreshTokenHash,
+                    ipAddress: session.ipAddress,
+                    userAgent: session.userAgent,
+                    expiresAt: tokenUtils.getExpiresAtFromDuration(env.REFRESH_TOKEN_EXPIRES_IN),
+                    revokedAt: null,
+                    lastUsedAt: new Date(),
+                },
+            });
+        });
+
+        storeRotatedToken(refreshTokenHash, newAccessToken, newRefreshToken, safeUser);
+
+        return {
+            user: safeUser,
+            accessToken: newAccessToken,
+            refreshToken: newRefreshToken,
+        };
+    } finally {
+        release();
+    }
+};
+
+const logoutUser = async (refreshToken?: string) => {
+    if (refreshToken) {
+        const refreshTokenHash = tokenUtils.hashToken(refreshToken);
+        await prisma.session.updateMany({
+            where: { refreshToken: refreshTokenHash, ...activeSessionFilter },
+            data: { revokedAt: new Date() },
+        });
+    }
+
+    return { message: "Logged out successfully" };
+};
+
+const getMySessions = async (userId: string) => {
