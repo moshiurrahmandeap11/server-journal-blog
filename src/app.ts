@@ -15,3 +15,20 @@ const allowedOrigins = env.ALLOWED_ORIGIN
     .map((origin) => origin.trim())
     .filter(Boolean);
 
+app.use(
+    cors({
+        origin: (origin, callback) => {
+            if (!origin || allowedOrigins.includes(origin)) {
+                return callback(null, true);
+            }
+            callback(new AppError(status.FORBIDDEN, `CORS policy: Origin ${origin} not allowed`));
+        },
+        credentials: true,
+        methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+        allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With", "Accept", "Origin"],
+    })
+);
+
+app.use(cookieParser());
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
