@@ -134,3 +134,37 @@ const loginUser = async (payload: ILoginPayload, meta?: IAuthMeta) => {
         createdAt: user.createdAt,
         updatedAt: user.updatedAt,
     };
+
+    const { accessToken, refreshToken } = await createSessionTokens(safeUser, meta);
+
+    return {
+        user: safeUser,
+        accessToken,
+        refreshToken,
+    };
+};
+
+const getMe = async (userId: string) => {
+    const user = await prisma.user.findUnique({
+        where: { id: userId },
+        select: userSafeSelect,
+    });
+
+    if (!user) {
+        throw new AppError(status.NOT_FOUND, "User not found");
+    }
+
+    return user;
+};
+
+const refreshUserToken = async (refreshToken: string) => {
+    const refreshTokenHash = tokenUtils.hashToken(refreshToken);
+
+    const existingRotation = getRotatedToken(refreshTokenHash);
+    if (existingRotation) {
+        return existingRotation;
+    }
+
+    const release = await acquireRefreshLock(refreshTokenHash);
+
+    try {
