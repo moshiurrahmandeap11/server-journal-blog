@@ -40,3 +40,23 @@ export const checkAuth = (...allowedRoles: Role[]) => {
 
             if (!user || user.isDeleted || user.status !== UserStatus.ACTIVE) {
                 throw new AppError(status.UNAUTHORIZED, "Unauthorized access! Account is not active.");
+            }
+
+            if (allowedRoles.length > 0 && !allowedRoles.includes(user.role)) {
+                throw new AppError(status.FORBIDDEN, "Forbidden! You do not have permission to access this resource.");
+            }
+
+            req.user = {
+                userId: user.id,
+                username: user.username,
+                email: user.email,
+                name: user.name,
+                role: user.role,
+            };
+
+            next();
+        } catch (error) {
+            next(error);
+        }
+    };
+};
