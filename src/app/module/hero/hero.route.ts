@@ -1,7 +1,7 @@
 import { Role } from "@prisma/client";
 import { Router } from "express";
 import { checkAuth } from "../../middleware/checkAuth";
-import { uploadImage } from "../../utils/multer";
+import { uploadMedia } from "../../utils/multer";
 import { heroController } from "./hero.controller";
 
 const router = Router();
