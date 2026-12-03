@@ -25,3 +25,30 @@ const INITIAL_HERO_IMAGES: Array<{
         slot: HeroSlot.left,
         imageUrl: "https://images.unsplash.com/photo-1489944440615-453fc2b6a9a9?fm=jpg&q=80&w=1600&auto=format&fit=crop",
         alt: "Night football stadium",
+        order: 1,
+    },
+    {
+        slot: HeroSlot.left,
+        imageUrl: "https://images.unsplash.com/photo-1570498839593-e565b39455fc?fm=jpg&q=80&w=1600&auto=format&fit=crop",
+        alt: "Football pitch",
+        order: 2,
+    },
+    {
+        slot: HeroSlot.topRight,
+        imageUrl: "https://images.unsplash.com/photo-1780087585348-681c2bee2634?fm=jpg&q=80&w=1400&auto=format&fit=crop",
+        alt: "Clay court tennis stadium at night",
+        order: 0,
+    },
+    {
+        slot: HeroSlot.topRight,
+        imageUrl: "https://images.unsplash.com/photo-1554068865-24cecd4e34b8?fm=jpg&q=80&w=1400&auto=format&fit=crop",
+        alt: "Tennis player serving on clay court",
+        order: 1,
+    },
+    {
+        slot: HeroSlot.topRight,
+        imageUrl: "https://images.unsplash.com/photo-1787445126412-154e0ba1dca7?fm=jpg&q=80&w=1400&auto=format&fit=crop",
+        alt: "Tennis player serving on blue court",
+        order: 2,
+    },
+    {
