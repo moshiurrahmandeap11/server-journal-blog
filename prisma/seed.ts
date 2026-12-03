@@ -79,3 +79,30 @@ const INITIAL_HERO_IMAGES: Array<{
         slot: HeroSlot.bottomRight,
         imageUrl: "https://images.unsplash.com/photo-1474546652694-a33dd8161d66?fm=jpg&q=80&w=1200&auto=format&fit=crop",
         alt: "Running track lanes",
+        order: 1,
+    },
+    {
+        slot: HeroSlot.bottomRight,
+        imageUrl: "https://images.unsplash.com/photo-1549896869-ca27eeffe4fb?fm=jpg&q=80&w=1200&auto=format&fit=crop",
+        alt: "Athletics track markings",
+        order: 2,
+    },
+];
+
+async function seedAdmin() {
+    const existingAdmin = await prisma.user.findFirst({
+        where: {
+            OR: [{ email: ADMIN_EMAIL }, { username: ADMIN_USERNAME }],
+        },
+    });
+
+    const hashedPassword = await bcrypt.hash(ADMIN_PASSWORD, 12);
+
+    if (existingAdmin) {
+        await prisma.user.update({
+            where: { id: existingAdmin.id },
+            data: {
+                role: Role.admin,
+                status: UserStatus.ACTIVE,
+                isDeleted: false,
+            },
