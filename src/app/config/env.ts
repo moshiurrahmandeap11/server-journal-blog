@@ -48,3 +48,25 @@ const loadEnvVariables = (): EnvConfig => {
                 `Environment variable ${variable} is required but not set in .env file.`
             );
         }
+    }
+
+    return {
+        NODE_ENV: process.env.NODE_ENV as string,
+        PORT: process.env.PORT as string,
+        MONGODB_URI: process.env.MONGODB_URI as string,
+        ACCESS_TOKEN_SECRET: process.env.ACCESS_TOKEN_SECRET as string,
+        REFRESH_TOKEN_SECRET: process.env.REFRESH_TOKEN_SECRET as string,
+        ACCESS_TOKEN_EXPIRES_IN: process.env.ACCESS_TOKEN_EXPIRES_IN as string,
+        REFRESH_TOKEN_EXPIRES_IN: process.env.REFRESH_TOKEN_EXPIRES_IN as string,
+        ALLOWED_ORIGIN: process.env.ALLOWED_ORIGIN as string,
+        CLOUDINARY_CLOUD_NAME: process.env.CLOUDINARY_CLOUD_NAME as string,
+        CLOUDINARY_API_KEY: process.env.CLOUDINARY_API_KEY as string,
+        CLOUDINARY_API_SECRET: process.env.CLOUDINARY_API_SECRET as string,
+        ADMIN_EMAIL: process.env.ADMIN_EMAIL as string,
+        ADMIN_USERNAME: process.env.ADMIN_USERNAME as string,
+        ADMIN_PASSWORD: process.env.ADMIN_PASSWORD as string,
+        ADMIN_NAME: process.env.ADMIN_NAME as string,
+    };
+};
+
+export const env = loadEnvVariables();
