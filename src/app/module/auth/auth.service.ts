@@ -32,3 +32,37 @@ const userSafeSelect = {
 const buildTokenPayload = (user: ISafeUser) => ({
     userId: user.id,
     username: user.username,
+    email: user.email,
+    name: user.name,
+    role: user.role,
+});
+
+const activeSessionFilter = {
+    OR: [{ revokedAt: null }, { revokedAt: { isSet: false } }],
+};
+
+const createSessionTokens = async (user: ISafeUser, meta?: IAuthMeta) => {
+    const jwtPayload = buildTokenPayload(user);
+    const accessToken = tokenUtils.getAccessToken(jwtPayload);
+    const refreshToken = tokenUtils.getRefreshToken(jwtPayload);
+    const refreshTokenHash = tokenUtils.hashToken(refreshToken);
+
+    await prisma.session.create({
+        data: {
+            userId: user.id,
+            refreshToken: refreshTokenHash,
+            ipAddress: meta?.ipAddress,
+            userAgent: meta?.userAgent,
+            expiresAt: tokenUtils.getExpiresAtFromDuration(env.REFRESH_TOKEN_EXPIRES_IN),
+            revokedAt: null,
+            lastUsedAt: new Date(),
+        },
+    });
+
+    return { accessToken, refreshToken };
+};
+
+const registerUser = async (payload: IRegisterPayload, meta?: IAuthMeta) => {
+    const normalizedEmail = payload.email.trim().toLowerCase();
+    const normalizedUsername = payload.username.trim().toLowerCase();
+
