@@ -1,4 +1,3 @@
-import { ArticleCategory, SportType } from "@prisma/client";
 import { Request, Response } from "express";
 import status from "http-status";
 import AppError from "../../errorHelpers/AppError";
