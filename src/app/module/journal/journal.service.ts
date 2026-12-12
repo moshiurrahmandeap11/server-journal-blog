@@ -1,8 +1,9 @@
-import { ArticleCategory, SportType, VideoSourceType } from "@prisma/client";
+import { CategoryType, VideoSourceType } from "@prisma/client";
 import status from "http-status";
 import AppError from "../../errorHelpers/AppError";
 import { prisma } from "../../lib/prisma";
 import { cloudinaryUtils } from "../../utils/cloudinary";
+import { categoryService } from "../category/category.service";
 import { translateService } from "../translate/translate.service";
 
 const slugify = (text: string) =>
@@ -63,6 +64,11 @@ const createArticle = async (
     coverFile?: Express.Multer.File,
     extraFiles: Express.Multer.File[] = []
 ) => {
+    await Promise.all([
+        categoryService.ensureCategoryExists(payload.sport, CategoryType.SPORT),
+        categoryService.ensureCategoryExists(payload.category, CategoryType.ARTICLE),
+    ]);
+
     let baseSlug = slugify(payload.title);
     const existingSlug = await prisma.article.findUnique({ where: { slug: baseSlug } });
     if (existingSlug) {
@@ -169,10 +175,13 @@ const createPhoto = async (
         throw new AppError(status.BAD_REQUEST, "Photo file is required");
     }
 
+    await categoryService.ensureCategoryExists(payload.sport, CategoryType.SPORT);
+
     const uploaded = await cloudinaryUtils.uploadBufferToCloudinary(
         file.buffer,
         "photos",
-        "image"
+        "image",
+        { mimetype: file.mimetype }
     );
 
     return prisma.photoEssay.create({
@@ -361,6 +370,8 @@ const createVideo = async (
         thumbnail?: Express.Multer.File[];
     }
 ) => {
+    await categoryService.ensureCategoryExists(payload.sport, CategoryType.SPORT);
+
     let thumbnailUrl: string | null = null;
     let thumbPublicId: string | null = null;
 
