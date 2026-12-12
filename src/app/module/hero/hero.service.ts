@@ -47,7 +47,8 @@ const uploadHeroImages = async (
             const uploaded = await cloudinaryUtils.uploadBufferToCloudinary(
                 file.buffer,
                 `hero/${slot}`,
-                isVideo ? "video" : "image"
+                isVideo ? "video" : "image",
+                isVideo ? undefined : { mimetype: file.mimetype }
             );
             return {
                 mediaType: isVideo ? HeroMediaType.VIDEO : HeroMediaType.IMAGE,
