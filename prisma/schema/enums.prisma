@@ -16,18 +16,9 @@ enum HeroSlot {
   bottomRight
 }
 
-enum SportType {
-  FOOTBALL
-  TENNIS
-  BASKETBALL
-  ATHLETICS
-}
-
-enum ArticleCategory {
-  MATCH_REPORT
-  TACTICAL
-  PROFILE
-  COLUMN
+enum CategoryType {
+  SPORT
+  ARTICLE
 }
 
 enum LogoType {
