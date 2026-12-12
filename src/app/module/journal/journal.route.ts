@@ -1,5 +1,6 @@
 import { Role } from "@prisma/client";
 import { Router } from "express";
+import { cacheControl } from "../../middleware/cacheControl";
 import { checkAuth } from "../../middleware/checkAuth";
 import { validateRequest } from "../../middleware/validateRequest";
 import { uploadImage, uploadMedia } from "../../utils/multer";
