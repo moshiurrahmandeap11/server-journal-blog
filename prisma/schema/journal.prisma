@@ -11,8 +11,8 @@ model Article {
   coverPublicId       String?
   extraImages         String[]        @default([])
   extraImagePublicIds String[]        @default([])
-  sport               SportType       @default(FOOTBALL)
-  category    ArticleCategory @default(MATCH_REPORT)
+  sport               String          @default("FOOTBALL")
+  category            String          @default("MATCH_REPORT")
   readMinutes Int             @default(4)
   dateline    String
   featured    Boolean         @default(false)
@@ -37,7 +37,7 @@ model PhotoEssay {
   captionRu  String?
   imageUrl   String
   publicId   String?
-  sport      SportType @default(FOOTBALL)
+  sport      String    @default("FOOTBALL")
   venue      String
   takenAt    String
   credit     String
@@ -60,7 +60,7 @@ model VideoDispatch {
   publicId      String?
   thumbnailUrl  String?
   thumbPublicId String?
-  sport         SportType       @default(FOOTBALL)
+  sport         String          @default("FOOTBALL")
   duration      String          @default("00:30")
   venue         String
   createdAt     DateTime        @default(now())
