@@ -42,7 +42,7 @@ videoRouter.post(
 videoRouter.delete("/:id", checkAuth(Role.admin), journalController.deleteVideo);
 
 const bioRouter = Router();
-bioRouter.get("/", journalController.getBio);
+bioRouter.get("/", cacheControl(60, 300), journalController.getBio);
 bioRouter.put("/", checkAuth(Role.admin), validateRequest(journalValidation.updateBio), journalController.updateBio);
 bioRouter.put("/intro-video", checkAuth(Role.admin), uploadMedia.single("video"), journalController.uploadBioIntroVideo);
 bioRouter.delete("/intro-video", checkAuth(Role.admin), journalController.deleteBioIntroVideo);
