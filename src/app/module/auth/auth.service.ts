@@ -334,7 +334,8 @@ const updateAvatar = async (userId: string, file?: Express.Multer.File) => {
     const uploaded = await cloudinaryUtils.uploadBufferToCloudinary(
         file.buffer,
         "avatars",
-        "image"
+        "image",
+        { mimetype: file.mimetype }
     );
 
     const updatedUser = await prisma.user.update({
