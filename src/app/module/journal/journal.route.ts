@@ -23,12 +23,12 @@ articleRouter.post(
 articleRouter.delete("/:id", checkAuth(Role.admin), journalController.deleteArticle);
 
 const photoRouter = Router();
-photoRouter.get("/", journalController.getPhotos);
+photoRouter.get("/", cacheControl(60, 300), journalController.getPhotos);
 photoRouter.post("/", checkAuth(Role.admin), uploadImage.single("image"), journalController.createPhoto);
 photoRouter.delete("/:id", checkAuth(Role.admin), journalController.deletePhoto);
 
 const videoRouter = Router();
-videoRouter.get("/", journalController.getVideos);
+videoRouter.get("/", cacheControl(60, 300), journalController.getVideos);
 videoRouter.get("/youtube-meta", checkAuth(Role.admin), journalController.getYouTubeMeta);
 videoRouter.post(
     "/",
