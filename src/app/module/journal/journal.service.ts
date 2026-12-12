@@ -13,20 +13,52 @@ const slugify = (text: string) =>
         .replace(/^-+|-+$/g, "")
         .slice(0, 70) || `dispatch-${Date.now()}`;
 
-const getArticles = async (filters?: { sport?: SportType; category?: ArticleCategory }) => {
-    return prisma.article.findMany({
-        where: {
-            published: true,
-            ...(filters?.sport ? { sport: filters.sport } : {}),
-            ...(filters?.category ? { category: filters.category } : {}),
+interface PaginationInput {
+    page?: number;
+    limit?: number;
+}
+
+const buildMeta = (total: number, page: number, limit: number) => ({
+    page,
+    limit,
+    total,
+    totalPages: Math.max(1, Math.ceil(total / limit)),
+});
+
+const getArticles = async (
+    filters?: { sport?: string; category?: string },
+    pagination?: PaginationInput
+) => {
+    const where = {
+        published: true,
+        ...(filters?.sport ? { sport: filters.sport } : {}),
+        ...(filters?.category ? { category: filters.category } : {}),
+    };
+    const orderBy = [{ featured: "desc" as const }, { publishedAt: "desc" as const }];
+    const include = {
+        author: {
+            select: { id: true, name: true, username: true, avatar: true },
         },
-        orderBy: [{ featured: "desc" }, { publishedAt: "desc" }],
-        include: {
-            author: {
-                select: { id: true, name: true, username: true, avatar: true },
-            },
-        },
-    });
+    };
+
+    if (pagination?.page || pagination?.limit) {
+        const page = pagination.page ?? 1;
+        const limit = pagination.limit ?? 10;
+        const [items, total] = await Promise.all([
+            prisma.article.findMany({
+                where,
+                orderBy,
+                include,
+                skip: (page - 1) * limit,
+                take: limit,
+            }),
+            prisma.article.count({ where }),
+        ]);
+        return { items, meta: buildMeta(total, page, limit) };
+    }
+
+    const items = await prisma.article.findMany({ where, orderBy, include });
+    return { items, meta: undefined };
 };
 
 const getArticleBySlug = async (slug: string) => {
@@ -151,11 +183,27 @@ const deleteArticle = async (id: string) => {
     return { id };
 };
 
-const getPhotos = async (sport?: SportType) => {
-    return prisma.photoEssay.findMany({
-        where: sport ? { sport } : undefined,
-        orderBy: { createdAt: "desc" },
-    });
+const getPhotos = async (sport?: string, pagination?: PaginationInput) => {
+    const where = sport ? { sport } : undefined;
+    const orderBy = [{ createdAt: "desc" as const }, { id: "desc" as const }];
+
+    if (pagination?.page || pagination?.limit) {
+        const page = pagination.page ?? 1;
+        const limit = pagination.limit ?? 10;
+        const [items, total] = await Promise.all([
+            prisma.photoEssay.findMany({
+                where,
+                orderBy,
+                skip: (page - 1) * limit,
+                take: limit,
+            }),
+            prisma.photoEssay.count({ where }),
+        ]);
+        return { items, meta: buildMeta(total, page, limit) };
+    }
+
+    const items = await prisma.photoEssay.findMany({ where, orderBy });
+    return { items, meta: undefined };
 };
 
 const createPhoto = async (
@@ -212,11 +260,27 @@ const deletePhoto = async (id: string) => {
     return { id };
 };
 
-const getVideos = async (sport?: SportType) => {
-    return prisma.videoDispatch.findMany({
-        where: sport ? { sport } : undefined,
-        orderBy: { createdAt: "desc" },
-    });
+const getVideos = async (sport?: string, pagination?: PaginationInput) => {
+    const where = sport ? { sport } : undefined;
+    const orderBy = [{ createdAt: "desc" as const }, { id: "desc" as const }];
+
+    if (pagination?.page || pagination?.limit) {
+        const page = pagination.page ?? 1;
+        const limit = pagination.limit ?? 10;
+        const [items, total] = await Promise.all([
+            prisma.videoDispatch.findMany({
+                where,
+                orderBy,
+                skip: (page - 1) * limit,
+                take: limit,
+            }),
+            prisma.videoDispatch.count({ where }),
+        ]);
+        return { items, meta: buildMeta(total, page, limit) };
+    }
+
+    const items = await prisma.videoDispatch.findMany({ where, orderBy });
+    return { items, meta: undefined };
 };
 
 const formatVideoDuration = (seconds?: number): string => {
