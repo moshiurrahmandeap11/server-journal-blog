@@ -6,13 +6,24 @@ export type CloudinaryResourceType = "image" | "video" | "auto";
 const uploadBufferToCloudinary = (
     buffer: Buffer,
     folder: string,
-    resourceType: CloudinaryResourceType = "auto"
+    resourceType: CloudinaryResourceType = "auto",
+    options?: { mimetype?: string }
 ): Promise<UploadApiResponse> => {
+    const mimetype = options?.mimetype;
+    const shouldConvertToWebp =
+        resourceType === "image" &&
+        Boolean(mimetype) &&
+        mimetype !== "image/webp" &&
+        mimetype !== "image/gif" &&
+        mimetype !== "image/svg+xml" &&
+        !mimetype?.includes("ico");
+
     return new Promise((resolve, reject) => {
         const stream = cloudinary.uploader.upload_stream(
             {
                 folder: `journal_blog/${folder}`,
                 resource_type: resourceType,
+                ...(shouldConvertToWebp ? { format: "webp" } : {}),
             },
             (error, result) => {
                 if (error || !result) {
