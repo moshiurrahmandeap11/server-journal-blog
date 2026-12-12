@@ -14,10 +14,16 @@ function createRateLimiter({ windowMs, limit, message }: LimiterOptions) {
         standardHeaders: true,
         legacyHeaders: false,
         skip: (req) => req.method === "OPTIONS",
-        handler: (_req, res) => {
+        handler: (req, res) => {
+            const resetTime = (req as { rateLimit?: { resetTime?: Date } }).rateLimit?.resetTime;
+            const retryAfterSeconds = resetTime
+                ? Math.max(1, Math.ceil((resetTime.getTime() - Date.now()) / 1000))
+                : Math.ceil(windowMs / 1000);
+            res.setHeader("Retry-After", String(retryAfterSeconds));
             res.status(429).json({
                 success: false,
                 message,
+                retryAfterSeconds,
             });
         },
     });
