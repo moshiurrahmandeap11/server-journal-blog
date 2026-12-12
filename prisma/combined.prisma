@@ -93,18 +93,9 @@ enum HeroSlot {
   bottomRight
 }
 
-enum SportType {
-  FOOTBALL
-  TENNIS
-  BASKETBALL
-  ATHLETICS
-}
-
-enum ArticleCategory {
-  MATCH_REPORT
-  TACTICAL
-  PROFILE
-  COLUMN
+enum CategoryType {
+  SPORT
+  ARTICLE
 }
 
 enum LogoType {
@@ -162,8 +153,8 @@ model Article {
   coverPublicId       String?
   extraImages         String[]        @default([])
   extraImagePublicIds String[]        @default([])
-  sport               SportType       @default(FOOTBALL)
-  category    ArticleCategory @default(MATCH_REPORT)
+  sport               String          @default("FOOTBALL")
+  category            String          @default("MATCH_REPORT")
   readMinutes Int             @default(4)
   dateline    String
   featured    Boolean         @default(false)
@@ -188,7 +179,7 @@ model PhotoEssay {
   captionRu  String?
   imageUrl   String
   publicId   String?
-  sport      SportType @default(FOOTBALL)
+  sport      String    @default("FOOTBALL")
   venue      String
   takenAt    String
   credit     String
@@ -211,7 +202,7 @@ model VideoDispatch {
   publicId      String?
   thumbnailUrl  String?
   thumbPublicId String?
-  sport         SportType       @default(FOOTBALL)
+  sport         String          @default("FOOTBALL")
   duration      String          @default("00:30")
   venue         String
   createdAt     DateTime        @default(now())
@@ -238,6 +229,20 @@ model JournalistBio {
   updatedAt          DateTime @updatedAt
 
   @@map("journalist_bio")
+}
+
+model Category {
+  id        String       @id @default(auto()) @map("_id") @db.ObjectId
+  slug      String       @unique
+  name      String
+  nameRu    String?
+  type      CategoryType @default(SPORT)
+  order     Int          @default(0)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  @@index([type, order])
+  @@map("categories")
 }
 
 // -----------------------------------------------------
