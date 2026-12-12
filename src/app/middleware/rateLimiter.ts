@@ -48,3 +48,9 @@ export const publicWriteLimiter = createRateLimiter({
     limit: 30,
     message: "Too many submissions, please wait a few minutes before trying again.",
 });
+
+export const translateLimiter = createRateLimiter({
+    windowMs: FIFTEEN_MINUTES,
+    limit: 60,
+    message: "Too many translation requests, please wait a few minutes and try again.",
+});
