@@ -87,8 +87,8 @@ const createArticle = async (
         summaryRu?: string;
         content: string;
         contentRu?: string;
-        sport: SportType;
-        category: ArticleCategory;
+        sport: string;
+        category: string;
         readMinutes: number;
         dateline: string;
         featured: boolean;
@@ -114,7 +114,8 @@ const createArticle = async (
         const uploaded = await cloudinaryUtils.uploadBufferToCloudinary(
             coverFile.buffer,
             "articles",
-            "image"
+            "image",
+            { mimetype: coverFile.mimetype }
         );
         coverImage = uploaded.secure_url;
         coverPublicId = uploaded.public_id;
@@ -123,7 +124,9 @@ const createArticle = async (
     const uploadedExtras = extraFiles.length > 0
         ? await Promise.all(
             extraFiles.map((file) =>
-                cloudinaryUtils.uploadBufferToCloudinary(file.buffer, "articles/gallery", "image")
+                cloudinaryUtils.uploadBufferToCloudinary(file.buffer, "articles/gallery", "image", {
+                    mimetype: file.mimetype,
+                })
             )
         )
         : [];
@@ -212,7 +215,7 @@ const createPhoto = async (
         titleRu?: string;
         caption: string;
         captionRu?: string;
-        sport: SportType;
+        sport: string;
         venue: string;
         takenAt: string;
         credit: string;
@@ -423,7 +426,7 @@ const createVideo = async (
         titleRu?: string;
         summary: string;
         summaryRu?: string;
-        sport: SportType;
+        sport: string;
         sourceType: VideoSourceType;
         youtubeUrl?: string;
         duration?: string;
@@ -444,7 +447,8 @@ const createVideo = async (
         const uploadedThumb = await cloudinaryUtils.uploadBufferToCloudinary(
             thumbFile.buffer,
             "videos/thumbnails",
-            "image"
+            "image",
+            { mimetype: thumbFile.mimetype }
         );
         thumbnailUrl = uploadedThumb.secure_url;
         thumbPublicId = uploadedThumb.public_id;
