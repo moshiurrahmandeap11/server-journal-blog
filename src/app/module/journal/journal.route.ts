@@ -8,8 +8,8 @@ import { journalController } from "./journal.controller";
 import { journalValidation } from "./journal.validation";
 
 const articleRouter = Router();
-articleRouter.get("/", journalController.getArticles);
-articleRouter.get("/:slug", journalController.getArticleBySlug);
+articleRouter.get("/", cacheControl(60, 300), journalController.getArticles);
+articleRouter.get("/:slug", cacheControl(60, 300), journalController.getArticleBySlug);
 articleRouter.post(
     "/",
     checkAuth(Role.admin),
