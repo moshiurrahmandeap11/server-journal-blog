@@ -77,7 +77,8 @@ const updateSettings = async (
         const uploaded = await cloudinaryUtils.uploadBufferToCloudinary(
             logoFile.buffer,
             "settings",
-            "image"
+            "image",
+            { mimetype: logoFile.mimetype }
         );
         if (current.logoImagePublicId) {
             await cloudinaryUtils
