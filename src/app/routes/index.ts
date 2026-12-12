@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { authRoutes } from "../module/auth/auth.route";
+import { categoryRoutes } from "../module/category/category.route";
 import { heroRoutes } from "../module/hero/hero.route";
 import { commentRoutes } from "../module/comment/comment.route";
 import {
@@ -15,6 +16,7 @@ import { translateRoutes } from "../module/translate/translate.route";
 const router = Router();
 
 router.use("/auth", authRoutes);
+router.use("/categories", categoryRoutes);
 router.use("/hero", heroRoutes);
 router.use("/articles", articleRoutes);
 router.use("/photos", photoRoutes);
