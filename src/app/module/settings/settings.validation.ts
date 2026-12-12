@@ -32,7 +32,7 @@ const updateSettings = z.object({
     logoType: z.nativeEnum(LogoType).default(LogoType.TEXT),
     logoText: z.string().trim().min(1, "Brand logo text is required").max(80),
     logoTextRu: optionalText(80),
-    tagline: z.string().trim().min(1, "Tagline is required").max(120),
+    tagline: z.string().trim().max(120).optional().default(""),
     taglineRu: optionalText(120),
     footerDescription: optionalText(320),
     footerDescriptionRu: optionalText(320),
