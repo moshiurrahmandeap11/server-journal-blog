@@ -8,7 +8,7 @@ import { categoryValidation } from "./category.validation";
 
 const router = Router();
 
-router.get("/", categoryController.getCategories);
+router.get("/", cacheControl(60, 300), categoryController.getCategories);
 router.post(
     "/",
     checkAuth(Role.admin),
