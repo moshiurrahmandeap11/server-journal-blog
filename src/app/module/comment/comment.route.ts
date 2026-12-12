@@ -9,7 +9,7 @@ import { commentValidation } from "./comment.validation";
 
 const router = Router();
 
-router.get("/", commentController.getComments);
+router.get("/", cacheControl(15, 60), commentController.getComments);
 router.post(
     "/",
     publicWriteLimiter,
