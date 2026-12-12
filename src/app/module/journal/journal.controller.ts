@@ -7,21 +7,41 @@ import { sendResponse } from "../../shared/sendResponse";
 import { journalService } from "./journal.service";
 import { journalValidation } from "./journal.validation";
 
-const getArticles = catchAsync(async (req: Request, res: Response) => {
-    const sport = typeof req.query.sport === "string" && req.query.sport in SportType
-        ? (req.query.sport as SportType)
-        : undefined;
-    const category = typeof req.query.category === "string" && req.query.category in ArticleCategory
-        ? (req.query.category as ArticleCategory)
-        : undefined;
+const parsePagination = (query: Request["query"]) => {
+    const hasPage = query.page !== undefined;
+    const hasLimit = query.limit !== undefined;
+    if (!hasPage && !hasLimit) return undefined;
+    const rawPage = Number(query.page);
+    const rawLimit = Number(query.limit);
+    return {
+        page: Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1,
+        limit:
+            Number.isFinite(rawLimit) && rawLimit >= 1
+                ? Math.min(50, Math.floor(rawLimit))
+                : 10,
+    };
+};
 
-    const articles = await journalService.getArticles({ sport, category });
+const getArticles = catchAsync(async (req: Request, res: Response) => {
+    const sport = typeof req.query.sport === "string" && req.query.sport.trim()
+        ? req.query.sport.trim()
+        : undefined;
+    const category = typeof req.query.category === "string" && req.query.category.trim()
+        ? req.query.category.trim()
+        : undefined;
+    const pagination = parsePagination(req.query);
+
+    const { items: articles, meta } = await journalService.getArticles(
+        { sport, category },
+        pagination
+    );
 
     sendResponse(res, {
         httpStatusCode: status.OK,
         success: true,
         message: "Articles fetched successfully",
         data: { articles },
+        ...(meta ? { meta } : {}),
     });
 });
 
@@ -73,17 +93,19 @@ const deleteArticle = catchAsync(async (req: Request, res: Response) => {
 });
 
 const getPhotos = catchAsync(async (req: Request, res: Response) => {
-    const sport = typeof req.query.sport === "string" && req.query.sport in SportType
-        ? (req.query.sport as SportType)
+    const sport = typeof req.query.sport === "string" && req.query.sport.trim()
+        ? req.query.sport.trim()
         : undefined;
+    const pagination = parsePagination(req.query);
 
-    const photos = await journalService.getPhotos(sport);
+    const { items: photos, meta } = await journalService.getPhotos(sport, pagination);
 
     sendResponse(res, {
         httpStatusCode: status.OK,
         success: true,
         message: "Photos fetched successfully",
         data: { photos },
+        ...(meta ? { meta } : {}),
     });
 });
 
@@ -111,17 +133,19 @@ const deletePhoto = catchAsync(async (req: Request, res: Response) => {
 });
 
 const getVideos = catchAsync(async (req: Request, res: Response) => {
-    const sport = typeof req.query.sport === "string" && req.query.sport in SportType
-        ? (req.query.sport as SportType)
+    const sport = typeof req.query.sport === "string" && req.query.sport.trim()
+        ? req.query.sport.trim()
         : undefined;
+    const pagination = parsePagination(req.query);
 
-    const videos = await journalService.getVideos(sport);
+    const { items: videos, meta } = await journalService.getVideos(sport, pagination);
 
     sendResponse(res, {
         httpStatusCode: status.OK,
         success: true,
         message: "Videos fetched successfully",
         data: { videos },
+        ...(meta ? { meta } : {}),
     });
 });
 
