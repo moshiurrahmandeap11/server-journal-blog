@@ -1,12 +1,13 @@
 import { Role } from "@prisma/client";
 import { Router } from "express";
+import { cacheControl } from "../../middleware/cacheControl";
 import { checkAuth } from "../../middleware/checkAuth";
 import { uploadMedia } from "../../utils/multer";
 import { heroController } from "./hero.controller";
 
 const router = Router();
 
-router.get("/", heroController.getHeroImages);
+router.get("/", cacheControl(60, 300), heroController.getHeroImages);
 router.post(
     "/:slot",
     checkAuth(Role.admin),
