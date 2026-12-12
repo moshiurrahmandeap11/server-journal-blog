@@ -1,4 +1,4 @@
-import { ArticleCategory, HeroSlot, PrismaClient, Role, SportType, UserStatus } from "@prisma/client";
+import { HeroSlot, PrismaClient, Role, UserStatus } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { env } from "../src/app/config/env";
 
