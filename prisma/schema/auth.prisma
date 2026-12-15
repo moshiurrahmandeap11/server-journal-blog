@@ -13,9 +13,10 @@ model User {
   createdAt  DateTime   @default(now())
   updatedAt  DateTime   @updatedAt
 
-  sessions Session[]
-  articles Article[]
-  comments Comment[]
+  sessions         Session[]
+  articles         Article[]
+  comments         Comment[]
+  teamApplications TeamApplication[]
 
   @@map("users")
 }

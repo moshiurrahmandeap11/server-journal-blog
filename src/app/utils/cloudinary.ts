@@ -1,13 +1,13 @@
 import { UploadApiResponse } from "cloudinary";
 import { cloudinary } from "../config/cloudinary";
 
-export type CloudinaryResourceType = "image" | "video" | "auto";
+export type CloudinaryResourceType = "image" | "video" | "raw" | "auto";
 
 const uploadBufferToCloudinary = (
     buffer: Buffer,
     folder: string,
     resourceType: CloudinaryResourceType = "auto",
-    options?: { mimetype?: string }
+    options?: { mimetype?: string; publicId?: string }
 ): Promise<UploadApiResponse> => {
     const mimetype = options?.mimetype;
     const shouldConvertToWebp =
@@ -23,6 +23,7 @@ const uploadBufferToCloudinary = (
             {
                 folder: `journal_blog/${folder}`,
                 resource_type: resourceType,
+                ...(options?.publicId ? { public_id: options.publicId } : {}),
                 ...(shouldConvertToWebp ? { format: "webp" } : {}),
             },
             (error, result) => {
@@ -38,7 +39,7 @@ const uploadBufferToCloudinary = (
 
 const deleteFromCloudinary = async (
     publicId: string,
-    resourceType: "image" | "video" = "image"
+    resourceType: "image" | "video" | "raw" = "image"
 ) => {
     return cloudinary.uploader.destroy(publicId, { resource_type: resourceType });
 };

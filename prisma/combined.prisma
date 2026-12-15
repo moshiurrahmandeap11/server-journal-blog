@@ -25,9 +25,10 @@ model User {
   createdAt  DateTime   @default(now())
   updatedAt  DateTime   @updatedAt
 
-  sessions Session[]
-  articles Article[]
-  comments Comment[]
+  sessions         Session[]
+  articles         Article[]
+  comments         Comment[]
+  teamApplications TeamApplication[]
 
   @@map("users")
 }
@@ -117,6 +118,13 @@ enum VideoSourceType {
 enum HeroMediaType {
   IMAGE
   VIDEO
+}
+
+enum TeamApplicationStatus {
+  PENDING
+  REVIEWED
+  CONFIRMED
+  REJECTED
 }
 
 // -----------------------------------------------------
@@ -287,5 +295,43 @@ model NewsletterSubscriber {
   createdAt DateTime @default(now())
 
   @@map("newsletter_subscribers")
+}
+
+// -----------------------------------------------------
+// File: team.prisma
+// -----------------------------------------------------
+model TeamMember {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  name      String
+  nameRu    String?
+  role      String
+  roleRu    String?
+  imageUrl  String
+  publicId  String?
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([order])
+  @@map("team_members")
+}
+
+model TeamApplication {
+  id         String                @id @default(auto()) @map("_id") @db.ObjectId
+  userId     String                @db.ObjectId
+  cvUrl      String
+  cvPublicId String
+  cvFileName String
+  status     TeamApplicationStatus @default(PENDING)
+  adminNote  String?
+  reviewedAt DateTime?
+  createdAt  DateTime              @default(now())
+  updatedAt  DateTime              @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+  @@map("team_applications")
 }
 

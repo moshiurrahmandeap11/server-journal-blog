@@ -29,6 +29,7 @@ const ALLOWED_ICO_TYPES = [
 
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024; // 5MB
 const MAX_VIDEO_SIZE = 100 * 1024 * 1024; // 100MB (Cloudinary free plan video ceiling)
+const MAX_PDF_SIZE = 4 * 1024 * 1024; // 4MB (safe for Vercel & fast CV upload)
 
 const imageFileFilter = (
     _req: Request,
@@ -138,4 +139,24 @@ export const uploadSettingsMedia = multer({
     storage: multer.memoryStorage(),
     limits: { fileSize: MAX_IMAGE_SIZE },
     fileFilter: settingsMediaFileFilter,
+});
+
+const pdfFileFilter = (
+    _req: Request,
+    file: Express.Multer.File,
+    cb: FileFilterCallback
+) => {
+    const isPdfMime = file.mimetype === "application/pdf";
+    const isPdfName = file.originalname.toLowerCase().endsWith(".pdf");
+    if (isPdfMime && isPdfName) {
+        cb(null, true);
+    } else {
+        cb(new AppError(status.BAD_REQUEST, "Only PDF files are allowed for CV upload"));
+    }
+};
+
+export const uploadPdf = multer({
+    storage: multer.memoryStorage(),
+    limits: { fileSize: MAX_PDF_SIZE },
+    fileFilter: pdfFileFilter,
 });

@@ -11,6 +11,7 @@ import {
 } from "../module/journal/journal.route";
 import { newsletterRoutes } from "../module/newsletter/newsletter.route";
 import { settingsRoutes } from "../module/settings/settings.route";
+import { teamRoutes } from "../module/team/team.route";
 import { translateRoutes } from "../module/translate/translate.route";
 
 const router = Router();
@@ -26,5 +27,6 @@ router.use("/translate", translateRoutes);
 router.use("/settings", settingsRoutes);
 router.use("/newsletter", newsletterRoutes);
 router.use("/comments", commentRoutes);
+router.use("/team", teamRoutes);
 
 export const IndexRoutes = router;

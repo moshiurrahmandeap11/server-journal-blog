@@ -41,3 +41,10 @@ enum HeroMediaType {
   IMAGE
   VIDEO
 }
+
+enum TeamApplicationStatus {
+  PENDING
+  REVIEWED
+  CONFIRMED
+  REJECTED
+}
