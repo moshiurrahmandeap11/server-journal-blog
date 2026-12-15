@@ -139,13 +139,10 @@ const updateSettings = async (
             newsletterTitleRu: payload.newsletterTitleRu ?? null,
             newsletterSubtitle: payload.newsletterSubtitle,
             newsletterSubtitleRu: payload.newsletterSubtitleRu ?? null,
-            githubUrl: payload.githubUrl ?? null,
-            linkedinUrl: payload.linkedinUrl ?? null,
-            twitterUrl: payload.twitterUrl ?? null,
-            facebookUrl: payload.facebookUrl ?? null,
-            instagramUrl: payload.instagramUrl ?? null,
             youtubeUrl: payload.youtubeUrl ?? null,
-            websiteUrl: payload.websiteUrl ?? null,
+            twitterUrl: payload.twitterUrl ?? null,
+            instagramUrl: payload.instagramUrl ?? null,
+            telegramUrl: payload.telegramUrl ?? null,
         },
     });
 };

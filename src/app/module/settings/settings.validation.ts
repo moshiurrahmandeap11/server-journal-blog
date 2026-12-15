@@ -43,13 +43,10 @@ const updateSettings = z.object({
     newsletterTitleRu: optionalText(100),
     newsletterSubtitle: z.string().trim().min(1, "Newsletter subtitle is required").max(220),
     newsletterSubtitleRu: optionalText(220),
-    githubUrl: optionalUrl,
-    linkedinUrl: optionalUrl,
-    twitterUrl: optionalUrl,
-    facebookUrl: optionalUrl,
-    instagramUrl: optionalUrl,
     youtubeUrl: optionalUrl,
-    websiteUrl: optionalUrl,
+    twitterUrl: optionalUrl,
+    instagramUrl: optionalUrl,
+    telegramUrl: optionalUrl,
     removeLogoImage: z
         .union([z.boolean(), z.string().transform((v) => v === "true")])
         .optional(),

@@ -276,13 +276,10 @@ model SiteSettings {
   newsletterTitleRu    String?  @default("Рассылка")
   newsletterSubtitle   String   @default("Get new match reports and sideline dispatches.")
   newsletterSubtitleRu String?  @default("Получайте новые отчёты о матчах и репортажи.")
-  githubUrl            String?
-  linkedinUrl          String?
-  twitterUrl           String?
-  facebookUrl          String?
-  instagramUrl         String?
   youtubeUrl           String?
-  websiteUrl           String?
+  twitterUrl           String?
+  instagramUrl         String?
+  telegramUrl          String?
   updatedAt            DateTime @updatedAt
 
   @@map("site_settings")
