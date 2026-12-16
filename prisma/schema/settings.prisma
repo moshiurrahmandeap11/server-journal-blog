@@ -1,5 +1,5 @@
 model SiteSettings {
-  id                   String   @id @default(auto()) @map("_id") @db.ObjectId
+  id                   String   @id @default(cuid())
   logoType             LogoType @default(TEXT)
   logoText             String   @default("The Touchline")
   logoTextRu           String?  @default("The Touchline")
@@ -28,7 +28,7 @@ model SiteSettings {
 }
 
 model NewsletterSubscriber {
-  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  id        String   @id @default(cuid())
   email     String   @unique
   locale    String   @default("en")
   createdAt DateTime @default(now())

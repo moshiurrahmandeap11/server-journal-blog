@@ -38,7 +38,7 @@ const buildTokenPayload = (user: ISafeUser) => ({
 });
 
 const activeSessionFilter = {
-    OR: [{ revokedAt: null }, { revokedAt: { isSet: false } }],
+    revokedAt: null,
 };
 
 const createSessionTokens = async (user: ISafeUser, meta?: IAuthMeta) => {

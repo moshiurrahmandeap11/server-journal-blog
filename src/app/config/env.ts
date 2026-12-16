@@ -7,7 +7,7 @@ dotenv.config({ override: true });
 interface EnvConfig {
     NODE_ENV: string;
     PORT: string;
-    MONGODB_URI: string;
+    DATABASE_URL: string;
     ACCESS_TOKEN_SECRET: string;
     REFRESH_TOKEN_SECRET: string;
     ACCESS_TOKEN_EXPIRES_IN: string;
@@ -27,7 +27,7 @@ const loadEnvVariables = (): EnvConfig => {
     const requiredVars = [
         "NODE_ENV",
         "PORT",
-        "MONGODB_URI",
+        "DATABASE_URL",
         "ACCESS_TOKEN_SECRET",
         "REFRESH_TOKEN_SECRET",
         "ACCESS_TOKEN_EXPIRES_IN",
@@ -54,7 +54,7 @@ const loadEnvVariables = (): EnvConfig => {
     return {
         NODE_ENV: process.env.NODE_ENV as string,
         PORT: process.env.PORT as string,
-        MONGODB_URI: process.env.MONGODB_URI as string,
+        DATABASE_URL: process.env.DATABASE_URL as string,
         ACCESS_TOKEN_SECRET: process.env.ACCESS_TOKEN_SECRET as string,
         REFRESH_TOKEN_SECRET: process.env.REFRESH_TOKEN_SECRET as string,
         ACCESS_TOKEN_EXPIRES_IN: process.env.ACCESS_TOKEN_EXPIRES_IN as string,

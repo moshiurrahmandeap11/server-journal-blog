@@ -1,5 +1,5 @@
 model Article {
-  id          String          @id @default(auto()) @map("_id") @db.ObjectId
+  id          String          @id @default(cuid())
   slug        String          @unique
   title       String
   titleRu     String?
@@ -17,7 +17,7 @@ model Article {
   dateline    String
   featured    Boolean         @default(false)
   published   Boolean         @default(true)
-  authorId    String          @db.ObjectId
+  authorId    String
   publishedAt DateTime        @default(now())
   createdAt   DateTime        @default(now())
   updatedAt   DateTime        @updatedAt
@@ -30,7 +30,7 @@ model Article {
 }
 
 model PhotoEssay {
-  id         String    @id @default(auto()) @map("_id") @db.ObjectId
+  id         String    @id @default(cuid())
   title      String
   titleRu    String?
   caption    String
@@ -49,7 +49,7 @@ model PhotoEssay {
 }
 
 model VideoDispatch {
-  id            String          @id @default(auto()) @map("_id") @db.ObjectId
+  id            String          @id @default(cuid())
   title         String
   titleRu       String?
   summary       String
@@ -71,7 +71,7 @@ model VideoDispatch {
 }
 
 model JournalistBio {
-  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  id          String   @id @default(cuid())
   name        String
   nameRu      String?
   roleTitle   String
@@ -90,7 +90,7 @@ model JournalistBio {
 }
 
 model Category {
-  id        String       @id @default(auto()) @map("_id") @db.ObjectId
+  id        String       @id @default(cuid())
   slug      String       @unique
   name      String
   nameRu    String?

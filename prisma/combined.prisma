@@ -3,15 +3,15 @@ generator client {
 }
 
 datasource db {
-  provider = "mongodb"
-  url      = env("MONGODB_URI")
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
 
 // -----------------------------------------------------
 // File: auth.prisma
 // -----------------------------------------------------
 model User {
-  id         String     @id @default(auto()) @map("_id") @db.ObjectId
+  id         String     @id @default(cuid())
   name       String
   username   String     @unique
   email      String     @unique
@@ -34,8 +34,8 @@ model User {
 }
 
 model Session {
-  id           String    @id @default(auto()) @map("_id") @db.ObjectId
-  userId       String    @db.ObjectId
+  id           String    @id @default(cuid())
+  userId       String
   refreshToken String    @unique
   ipAddress    String?
   userAgent    String?
@@ -55,12 +55,12 @@ model Session {
 // File: comment.prisma
 // -----------------------------------------------------
 model Comment {
-  id         String            @id @default(auto()) @map("_id") @db.ObjectId
+  id         String            @id @default(cuid())
   content    String
   targetType CommentTargetType
-  targetId   String            @db.ObjectId
-  authorId   String            @db.ObjectId
-  parentId   String?           @db.ObjectId
+  targetId   String
+  authorId   String
+  parentId   String?
   createdAt  DateTime          @default(now())
   updatedAt  DateTime          @updatedAt
 
@@ -131,7 +131,7 @@ enum TeamApplicationStatus {
 // File: hero.prisma
 // -----------------------------------------------------
 model HeroImage {
-  id        String        @id @default(auto()) @map("_id") @db.ObjectId
+  id        String        @id @default(cuid())
   slot      HeroSlot
   mediaType HeroMediaType @default(IMAGE)
   imageUrl  String
@@ -149,7 +149,7 @@ model HeroImage {
 // File: journal.prisma
 // -----------------------------------------------------
 model Article {
-  id          String          @id @default(auto()) @map("_id") @db.ObjectId
+  id          String          @id @default(cuid())
   slug        String          @unique
   title       String
   titleRu     String?
@@ -167,7 +167,7 @@ model Article {
   dateline    String
   featured    Boolean         @default(false)
   published   Boolean         @default(true)
-  authorId    String          @db.ObjectId
+  authorId    String
   publishedAt DateTime        @default(now())
   createdAt   DateTime        @default(now())
   updatedAt   DateTime        @updatedAt
@@ -180,7 +180,7 @@ model Article {
 }
 
 model PhotoEssay {
-  id         String    @id @default(auto()) @map("_id") @db.ObjectId
+  id         String    @id @default(cuid())
   title      String
   titleRu    String?
   caption    String
@@ -199,7 +199,7 @@ model PhotoEssay {
 }
 
 model VideoDispatch {
-  id            String          @id @default(auto()) @map("_id") @db.ObjectId
+  id            String          @id @default(cuid())
   title         String
   titleRu       String?
   summary       String
@@ -221,7 +221,7 @@ model VideoDispatch {
 }
 
 model JournalistBio {
-  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  id          String   @id @default(cuid())
   name        String
   nameRu      String?
   roleTitle   String
@@ -240,7 +240,7 @@ model JournalistBio {
 }
 
 model Category {
-  id        String       @id @default(auto()) @map("_id") @db.ObjectId
+  id        String       @id @default(cuid())
   slug      String       @unique
   name      String
   nameRu    String?
@@ -257,7 +257,7 @@ model Category {
 // File: settings.prisma
 // -----------------------------------------------------
 model SiteSettings {
-  id                   String   @id @default(auto()) @map("_id") @db.ObjectId
+  id                   String   @id @default(cuid())
   logoType             LogoType @default(TEXT)
   logoText             String   @default("The Touchline")
   logoTextRu           String?  @default("The Touchline")
@@ -286,7 +286,7 @@ model SiteSettings {
 }
 
 model NewsletterSubscriber {
-  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  id        String   @id @default(cuid())
   email     String   @unique
   locale    String   @default("en")
   createdAt DateTime @default(now())
@@ -298,7 +298,7 @@ model NewsletterSubscriber {
 // File: team.prisma
 // -----------------------------------------------------
 model TeamMember {
-  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  id        String   @id @default(cuid())
   name      String
   nameRu    String?
   role      String
@@ -314,8 +314,8 @@ model TeamMember {
 }
 
 model TeamApplication {
-  id         String                @id @default(auto()) @map("_id") @db.ObjectId
-  userId     String                @db.ObjectId
+  id         String                @id @default(cuid())
+  userId     String
   cvUrl      String
   cvPublicId String
   cvFileName String

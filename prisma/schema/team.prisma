@@ -1,5 +1,5 @@
 model TeamMember {
-  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  id        String   @id @default(cuid())
   name      String
   nameRu    String?
   role      String
@@ -15,8 +15,8 @@ model TeamMember {
 }
 
 model TeamApplication {
-  id         String                @id @default(auto()) @map("_id") @db.ObjectId
-  userId     String                @db.ObjectId
+  id         String                @id @default(cuid())
+  userId     String
   cvUrl      String
   cvPublicId String
   cvFileName String
