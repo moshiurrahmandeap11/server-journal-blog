@@ -2,40 +2,40 @@ import { VideoSourceType } from "@prisma/client";
 import { z } from "zod";
 
 const createArticle = z.object({
-    title: z.string().trim().min(3, "Title is required").max(180),
+    title: z.string().trim().min(3, "Title must be at least 3 characters").max(180, "Title cannot exceed 180 characters"),
     titleRu: z.string().trim().max(180).optional(),
-    summary: z.string().trim().min(10, "Summary is required").max(400),
+    summary: z.string().trim().min(10, "Summary must be at least 10 characters").max(400, "Summary cannot exceed 400 characters"),
     summaryRu: z.string().trim().max(400).optional(),
-    content: z.string().trim().min(20, "Article content is required"),
+    content: z.string().trim().min(20, "Article body must be at least 20 characters"),
     contentRu: z.string().trim().optional(),
     sport: z.string().trim().min(2).max(60).default("FOOTBALL"),
     category: z.string().trim().min(2).max(60).default("MATCH_REPORT"),
     readMinutes: z.coerce.number().int().min(1).max(60).default(4),
-    dateline: z.string().trim().min(2, "Dateline is required").max(80),
+    dateline: z.string().trim().min(2, "Dateline must be at least 2 characters").max(80, "Dateline cannot exceed 80 characters"),
     featured: z.union([z.boolean(), z.string().transform((v) => v === "true")]).default(false),
 });
 
 const createPhoto = z.object({
-    title: z.string().trim().min(2, "Title is required").max(140),
+    title: z.string().trim().min(2, "Title must be at least 2 characters").max(140, "Title cannot exceed 140 characters"),
     titleRu: z.string().trim().max(140).optional(),
-    caption: z.string().trim().min(3, "Caption is required").max(300),
+    caption: z.string().trim().min(3, "Caption must be at least 3 characters").max(300, "Caption cannot exceed 300 characters"),
     captionRu: z.string().trim().max(300).optional(),
     sport: z.string().trim().min(2).max(60).default("FOOTBALL"),
-    venue: z.string().trim().min(2, "Venue is required").max(100),
-    takenAt: z.string().trim().min(2, "Date is required").max(40),
-    credit: z.string().trim().min(2, "Credit is required").max(80),
+    venue: z.string().trim().min(2, "Venue must be at least 2 characters").max(100, "Venue cannot exceed 100 characters"),
+    takenAt: z.string().trim().min(2, "Date must be at least 2 characters").max(40, "Date cannot exceed 40 characters"),
+    credit: z.string().trim().min(2, "Credit must be at least 2 characters").max(80, "Credit cannot exceed 80 characters"),
 });
 
 const createVideo = z.object({
-    title: z.string().trim().min(2, "Title is required").max(140),
+    title: z.string().trim().min(2, "Title must be at least 2 characters").max(140, "Title cannot exceed 140 characters"),
     titleRu: z.string().trim().max(140).optional(),
-    summary: z.string().trim().min(3, "Summary is required").max(300),
+    summary: z.string().trim().min(3, "Summary must be at least 3 characters").max(300, "Summary cannot exceed 300 characters"),
     summaryRu: z.string().trim().max(300).optional(),
     sport: z.string().trim().min(2).max(60).default("FOOTBALL"),
     sourceType: z.nativeEnum(VideoSourceType).default(VideoSourceType.UPLOAD),
     youtubeUrl: z.string().trim().max(300).optional(),
     duration: z.string().trim().max(16).optional(),
-    venue: z.string().trim().min(2, "Venue is required").max(100),
+    venue: z.string().trim().min(2, "Venue must be at least 2 characters").max(100, "Venue cannot exceed 100 characters"),
 });
 
 const updateBio = z.object({
