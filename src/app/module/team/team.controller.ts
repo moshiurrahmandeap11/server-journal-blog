@@ -125,7 +125,8 @@ const getApplicationCv = catchAsync(async (req: Request, res: Response) => {
     const { buffer, fileName } = await teamService.getApplicationCv(
         String(req.params.id),
         requesterId,
-        requesterRole as Role
+        requesterRole as Role,
+        req.user?.permissions ?? []
     );
 
     const safeFileName = fileName.replace(/[^a-zA-Z0-9._-]/g, "_");
