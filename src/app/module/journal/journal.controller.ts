@@ -80,6 +80,31 @@ const createArticle = catchAsync(async (req: Request, res: Response) => {
     });
 });
 
+const updateArticle = catchAsync(async (req: Request, res: Response) => {
+    const parsed = journalValidation.updateArticle.parse(req.body);
+    const files = req.files as {
+        thumbnail?: Express.Multer.File[];
+        cover?: Express.Multer.File[];
+        extraImages?: Express.Multer.File[];
+    } | undefined;
+    const coverFile = files?.thumbnail?.[0] ?? files?.cover?.[0];
+    const extraFiles = files?.extraImages ?? [];
+
+    const article = await journalService.updateArticle(
+        String(req.params.id),
+        parsed,
+        coverFile,
+        extraFiles
+    );
+
+    sendResponse(res, {
+        httpStatusCode: status.OK,
+        success: true,
+        message: "Article updated successfully",
+        data: { article },
+    });
+});
+
 const deleteArticle = catchAsync(async (req: Request, res: Response) => {
     const result = await journalService.deleteArticle(String(req.params.id));
 
@@ -116,6 +141,18 @@ const createPhoto = catchAsync(async (req: Request, res: Response) => {
         httpStatusCode: status.CREATED,
         success: true,
         message: "Photo uploaded successfully",
+        data: { photo },
+    });
+});
+
+const updatePhoto = catchAsync(async (req: Request, res: Response) => {
+    const parsed = journalValidation.updatePhoto.parse(req.body);
+    const photo = await journalService.updatePhoto(String(req.params.id), parsed, req.file);
+
+    sendResponse(res, {
+        httpStatusCode: status.OK,
+        success: true,
+        message: "Photo updated successfully",
         data: { photo },
     });
 });
@@ -173,6 +210,23 @@ const createVideo = catchAsync(async (req: Request, res: Response) => {
         httpStatusCode: status.CREATED,
         success: true,
         message: "Video uploaded successfully",
+        data: { video },
+    });
+});
+
+const updateVideo = catchAsync(async (req: Request, res: Response) => {
+    const parsed = journalValidation.updateVideo.parse(req.body);
+    const files = req.files as {
+        video?: Express.Multer.File[];
+        thumbnail?: Express.Multer.File[];
+    } | undefined;
+
+    const video = await journalService.updateVideo(String(req.params.id), parsed, files);
+
+    sendResponse(res, {
+        httpStatusCode: status.OK,
+        success: true,
+        message: "Video updated successfully",
         data: { video },
     });
 });
@@ -237,13 +291,16 @@ export const journalController = {
     getArticles,
     getArticleBySlug,
     createArticle,
+    updateArticle,
     deleteArticle,
     getPhotos,
     createPhoto,
+    updatePhoto,
     deletePhoto,
     getVideos,
     getYouTubeMeta,
     createVideo,
+    updateVideo,
     deleteVideo,
     getBio,
     updateBio,
