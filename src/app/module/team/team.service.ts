@@ -256,14 +256,19 @@ const deleteApplication = async (id: string) => {
 const getApplicationCv = async (
     id: string,
     requesterId: string,
-    requesterRole: Role
+    requesterRole: Role,
+    requesterPermissions: string[] = []
 ) => {
     const existing = await prisma.teamApplication.findUnique({ where: { id } });
     if (!existing) {
         throw new AppError(status.NOT_FOUND, "Application not found");
     }
 
-    if (requesterRole !== Role.admin && existing.userId !== requesterId) {
+    const canManageApplications =
+        requesterRole === Role.admin ||
+        requesterPermissions.includes("applications.manage");
+
+    if (!canManageApplications && existing.userId !== requesterId) {
         throw new AppError(status.FORBIDDEN, "You are not allowed to access this CV");
     }
 
