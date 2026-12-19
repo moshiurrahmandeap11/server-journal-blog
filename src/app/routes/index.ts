@@ -10,6 +10,7 @@ import {
     videoRoutes,
 } from "../module/journal/journal.route";
 import { newsletterRoutes } from "../module/newsletter/newsletter.route";
+import { rbacRoutes } from "../module/rbac/rbac.route";
 import { settingsRoutes } from "../module/settings/settings.route";
 import { teamRoutes } from "../module/team/team.route";
 import { translateRoutes } from "../module/translate/translate.route";
@@ -28,5 +29,6 @@ router.use("/settings", settingsRoutes);
 router.use("/newsletter", newsletterRoutes);
 router.use("/comments", commentRoutes);
 router.use("/team", teamRoutes);
+router.use("/rbac", rbacRoutes);
 
 export const IndexRoutes = router;
