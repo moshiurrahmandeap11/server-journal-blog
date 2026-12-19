@@ -1,4 +1,5 @@
 import { Role, UserStatus } from "@prisma/client";
+import { IRequestUserCustomRole } from "../../interfaces/requestUser.interface";
 
 export interface IAuthMeta {
     ipAddress?: string;
@@ -35,6 +36,9 @@ export interface ISafeUser {
     status: UserStatus;
     avatar: string | null;
     bio: string | null;
+    customRole: IRequestUserCustomRole | null;
+    permissions: string[];
+    canAccessAdmin: boolean;
     createdAt: Date;
     updatedAt: Date;
 }
