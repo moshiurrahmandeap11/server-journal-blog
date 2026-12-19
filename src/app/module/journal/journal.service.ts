@@ -165,7 +165,14 @@ const deleteArticle = async (id: string) => {
         (existing.coverImage ? cloudinaryUtils.extractPublicIdFromUrl(existing.coverImage) : null);
 
     if (publicId) {
-        await cloudinaryUtils.deleteFromCloudinary(publicId, "image").catch(() => undefined);
+        const [photoRefs, heroRefs] = await Promise.all([
+            prisma.photoEssay.count({ where: { publicId } }),
+            prisma.heroImage.count({ where: { publicId } }),
+        ]);
+
+        if (photoRefs === 0 && heroRefs === 0) {
+            await cloudinaryUtils.deleteFromCloudinary(publicId, "image").catch(() => undefined);
+        }
     }
 
     const extraPids =
@@ -257,7 +264,14 @@ const deletePhoto = async (id: string) => {
         cloudinaryUtils.extractPublicIdFromUrl(existing.imageUrl);
 
     if (publicId) {
-        await cloudinaryUtils.deleteFromCloudinary(publicId, "image").catch(() => undefined);
+        const [photoRefs, heroRefs] = await Promise.all([
+            prisma.photoEssay.count({ where: { publicId } }),
+            prisma.heroImage.count({ where: { publicId } }),
+        ]);
+
+        if (photoRefs === 0 && heroRefs === 0) {
+            await cloudinaryUtils.deleteFromCloudinary(publicId, "image").catch(() => undefined);
+        }
     }
 
     return { id };

@@ -104,12 +104,19 @@ const deleteHeroImage = async (id: string) => {
         cloudinaryUtils.extractPublicIdFromUrl(existing.imageUrl);
 
     if (publicId) {
-        await cloudinaryUtils
-            .deleteFromCloudinary(
-                publicId,
-                existing.mediaType === HeroMediaType.VIDEO ? "video" : "image"
-            )
-            .catch(() => undefined);
+        const [heroRefs, photoRefs] = await Promise.all([
+            prisma.heroImage.count({ where: { publicId } }),
+            prisma.photoEssay.count({ where: { publicId } }),
+        ]);
+
+        if (heroRefs === 0 && photoRefs === 0) {
+            await cloudinaryUtils
+                .deleteFromCloudinary(
+                    publicId,
+                    existing.mediaType === HeroMediaType.VIDEO ? "video" : "image"
+                )
+                .catch(() => undefined);
+        }
     }
 
     return { id };
