@@ -16,20 +16,23 @@ model User {
   username   String     @unique
   email      String     @unique
   password   String
-  role       Role       @default(user)
-  status     UserStatus @default(ACTIVE)
-  avatar     String?
-  bio        String?
-  isDeleted  Boolean    @default(false)
-  deletedAt  DateTime?
-  createdAt  DateTime   @default(now())
-  updatedAt  DateTime   @updatedAt
+  role         Role       @default(user)
+  customRoleId String?
+  status       UserStatus @default(ACTIVE)
+  avatar       String?
+  bio          String?
+  isDeleted    Boolean    @default(false)
+  deletedAt    DateTime?
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
 
+  customRole       CustomRole?       @relation(fields: [customRoleId], references: [id], onDelete: SetNull)
   sessions         Session[]
   articles         Article[]
   comments         Comment[]
   teamApplications TeamApplication[]
 
+  @@index([customRoleId])
   @@map("users")
 }
 
@@ -251,6 +254,24 @@ model Category {
 
   @@index([type, order])
   @@map("categories")
+}
+
+// -----------------------------------------------------
+// File: rbac.prisma
+// -----------------------------------------------------
+model CustomRole {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  description String?
+  permissions String[] @default([])
+  isSystem    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  users User[]
+
+  @@map("custom_roles")
 }
 
 // -----------------------------------------------------
