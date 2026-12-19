@@ -1,6 +1,5 @@
-import { Role } from "@prisma/client";
 import { Router } from "express";
-import { checkAuth } from "../../middleware/checkAuth";
+import { checkPermission } from "../../middleware/checkAuth";
 import { publicWriteLimiter } from "../../middleware/rateLimiter";
 import { validateRequest } from "../../middleware/validateRequest";
 import { newsletterController } from "./newsletter.controller";
@@ -14,7 +13,7 @@ router.post(
     validateRequest(newsletterValidation.subscribe),
     newsletterController.subscribe
 );
-router.get("/subscribers", checkAuth(Role.admin), newsletterController.listSubscribers);
-router.delete("/subscribers/:id", checkAuth(Role.admin), newsletterController.removeSubscriber);
+router.get("/subscribers", checkPermission("newsletter.manage"), newsletterController.listSubscribers);
+router.delete("/subscribers/:id", checkPermission("newsletter.manage"), newsletterController.removeSubscriber);
 
 export const newsletterRoutes = router;
