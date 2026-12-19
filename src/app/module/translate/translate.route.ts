@@ -1,6 +1,5 @@
-import { Role } from "@prisma/client";
 import { Router } from "express";
-import { checkAuth } from "../../middleware/checkAuth";
+import { checkPermission } from "../../middleware/checkAuth";
 import { translateLimiter } from "../../middleware/rateLimiter";
 import { validateRequest } from "../../middleware/validateRequest";
 import { translateController } from "./translate.controller";
@@ -11,7 +10,7 @@ const router = Router();
 router.post(
     "/",
     translateLimiter,
-    checkAuth(Role.admin),
+    checkPermission("translate.use"),
     validateRequest(translateValidation.translateText),
     translateController.translateText
 );
