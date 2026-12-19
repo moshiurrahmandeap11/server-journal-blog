@@ -152,6 +152,185 @@ const createArticle = async (
     });
 };
 
+const safeDeleteImage = async (
+    publicId: string | null | undefined,
+    exclude?: { articleId?: string; photoId?: string }
+) => {
+    if (!publicId) return;
+
+    const [photoRefs, heroRefs, articleCoverRefs, articleExtraRefs] = await Promise.all([
+        prisma.photoEssay.count({
+            where: {
+                publicId,
+                ...(exclude?.photoId ? { id: { not: exclude.photoId } } : {}),
+            },
+        }),
+        prisma.heroImage.count({ where: { publicId } }),
+        prisma.article.count({
+            where: {
+                coverPublicId: publicId,
+                ...(exclude?.articleId ? { id: { not: exclude.articleId } } : {}),
+            },
+        }),
+        prisma.article.count({
+            where: {
+                extraImagePublicIds: { has: publicId },
+                ...(exclude?.articleId ? { id: { not: exclude.articleId } } : {}),
+            },
+        }),
+    ]);
+
+    if (photoRefs === 0 && heroRefs === 0 && articleCoverRefs === 0 && articleExtraRefs === 0) {
+        await cloudinaryUtils.deleteFromCloudinary(publicId, "image").catch(() => undefined);
+    }
+};
+
+const parseKeepExtraImages = (raw?: string): string[] | undefined => {
+    if (raw === undefined) return undefined;
+    try {
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) {
+            throw new AppError(status.BAD_REQUEST, "keepExtraImages must be a JSON array of URLs");
+        }
+        return parsed.filter((item): item is string => typeof item === "string");
+    } catch (error) {
+        if (error instanceof AppError) throw error;
+        throw new AppError(status.BAD_REQUEST, "Invalid keepExtraImages JSON payload");
+    }
+};
+
+const updateArticle = async (
+    id: string,
+    payload: {
+        title?: string;
+        titleRu?: string;
+        summary?: string;
+        summaryRu?: string;
+        content?: string;
+        contentRu?: string;
+        sport?: string;
+        category?: string;
+        readMinutes?: number;
+        dateline?: string;
+        featured?: boolean;
+        removeCoverImage?: boolean;
+        keepExtraImages?: string;
+    },
+    coverFile?: Express.Multer.File,
+    extraFiles: Express.Multer.File[] = []
+) => {
+    const existing = await prisma.article.findUnique({ where: { id } });
+    if (!existing) {
+        throw new AppError(status.NOT_FOUND, "Article not found");
+    }
+
+    const categoryTasks: Promise<unknown>[] = [];
+    if (payload.sport) {
+        categoryTasks.push(categoryService.ensureCategoryExists(payload.sport, CategoryType.SPORT));
+    }
+    if (payload.category) {
+        categoryTasks.push(categoryService.ensureCategoryExists(payload.category, CategoryType.ARTICLE));
+    }
+    if (categoryTasks.length > 0) {
+        await Promise.all(categoryTasks);
+    }
+
+    let coverImage = existing.coverImage;
+    let coverPublicId = existing.coverPublicId;
+    let oldCoverToDelete: string | null = null;
+
+    if (coverFile) {
+        const uploaded = await cloudinaryUtils.uploadBufferToCloudinary(
+            coverFile.buffer,
+            "articles",
+            "image",
+            { mimetype: coverFile.mimetype }
+        );
+        oldCoverToDelete =
+            existing.coverPublicId ||
+            (existing.coverImage ? cloudinaryUtils.extractPublicIdFromUrl(existing.coverImage) : null);
+        coverImage = uploaded.secure_url;
+        coverPublicId = uploaded.public_id;
+    } else if (payload.removeCoverImage) {
+        oldCoverToDelete =
+            existing.coverPublicId ||
+            (existing.coverImage ? cloudinaryUtils.extractPublicIdFromUrl(existing.coverImage) : null);
+        coverImage = null;
+        coverPublicId = null;
+    }
+
+    const keepUrls = parseKeepExtraImages(payload.keepExtraImages);
+    const existingUrls = existing.extraImages ?? [];
+    const existingPids = existing.extraImagePublicIds ?? [];
+    const removedExtraPids: string[] = [];
+
+    let nextExtraImages = [...existingUrls];
+    let nextExtraPublicIds = [...existingPids];
+
+    if (keepUrls !== undefined) {
+        const keepSet = new Set(keepUrls);
+        nextExtraImages = [];
+        nextExtraPublicIds = [];
+
+        existingUrls.forEach((url, idx) => {
+            const pid = existingPids[idx] || cloudinaryUtils.extractPublicIdFromUrl(url) || "";
+            if (keepSet.has(url)) {
+                nextExtraImages.push(url);
+                if (pid) nextExtraPublicIds.push(pid);
+            } else if (pid) {
+                removedExtraPids.push(pid);
+            }
+        });
+    }
+
+    if (extraFiles.length > 0) {
+        const uploadedExtras = await Promise.all(
+            extraFiles.map((file) =>
+                cloudinaryUtils.uploadBufferToCloudinary(file.buffer, "articles/gallery", "image", {
+                    mimetype: file.mimetype,
+                })
+            )
+        );
+        nextExtraImages.push(...uploadedExtras.map((item) => item.secure_url));
+        nextExtraPublicIds.push(...uploadedExtras.map((item) => item.public_id));
+    }
+
+    const updated = await prisma.article.update({
+        where: { id },
+        data: {
+            ...(payload.title !== undefined ? { title: payload.title } : {}),
+            ...(payload.titleRu !== undefined ? { titleRu: payload.titleRu } : {}),
+            ...(payload.summary !== undefined ? { summary: payload.summary } : {}),
+            ...(payload.summaryRu !== undefined ? { summaryRu: payload.summaryRu } : {}),
+            ...(payload.content !== undefined ? { content: payload.content } : {}),
+            ...(payload.contentRu !== undefined ? { contentRu: payload.contentRu } : {}),
+            ...(payload.sport !== undefined ? { sport: payload.sport } : {}),
+            ...(payload.category !== undefined ? { category: payload.category } : {}),
+            ...(payload.readMinutes !== undefined ? { readMinutes: payload.readMinutes } : {}),
+            ...(payload.dateline !== undefined ? { dateline: payload.dateline } : {}),
+            ...(payload.featured !== undefined ? { featured: payload.featured } : {}),
+            coverImage,
+            coverPublicId,
+            extraImages: nextExtraImages,
+            extraImagePublicIds: nextExtraPublicIds,
+        },
+        include: {
+            author: {
+                select: { id: true, name: true, username: true, avatar: true },
+            },
+        },
+    });
+
+    if (oldCoverToDelete && oldCoverToDelete !== coverPublicId) {
+        await safeDeleteImage(oldCoverToDelete, { articleId: id });
+    }
+    if (removedExtraPids.length > 0) {
+        await Promise.all(removedExtraPids.map((pid) => safeDeleteImage(pid, { articleId: id })));
+    }
+
+    return updated;
+};
+
 const deleteArticle = async (id: string) => {
     const existing = await prisma.article.findUnique({ where: { id } });
     if (!existing) {
@@ -249,6 +428,69 @@ const createPhoto = async (
             publicId: uploaded.public_id,
         },
     });
+};
+
+const updatePhoto = async (
+    id: string,
+    payload: {
+        title?: string;
+        titleRu?: string;
+        caption?: string;
+        captionRu?: string;
+        sport?: string;
+        venue?: string;
+        takenAt?: string;
+        credit?: string;
+    },
+    file?: Express.Multer.File
+) => {
+    const existing = await prisma.photoEssay.findUnique({ where: { id } });
+    if (!existing) {
+        throw new AppError(status.NOT_FOUND, "Photo essay not found");
+    }
+
+    if (payload.sport) {
+        await categoryService.ensureCategoryExists(payload.sport, CategoryType.SPORT);
+    }
+
+    let imageUrl = existing.imageUrl;
+    let publicId = existing.publicId;
+    let oldPublicIdToDelete: string | null = null;
+
+    if (file) {
+        const uploaded = await cloudinaryUtils.uploadBufferToCloudinary(
+            file.buffer,
+            "photos",
+            "image",
+            { mimetype: file.mimetype }
+        );
+        oldPublicIdToDelete =
+            existing.publicId || cloudinaryUtils.extractPublicIdFromUrl(existing.imageUrl);
+        imageUrl = uploaded.secure_url;
+        publicId = uploaded.public_id;
+    }
+
+    const updated = await prisma.photoEssay.update({
+        where: { id },
+        data: {
+            ...(payload.title !== undefined ? { title: payload.title } : {}),
+            ...(payload.titleRu !== undefined ? { titleRu: payload.titleRu } : {}),
+            ...(payload.caption !== undefined ? { caption: payload.caption } : {}),
+            ...(payload.captionRu !== undefined ? { captionRu: payload.captionRu } : {}),
+            ...(payload.sport !== undefined ? { sport: payload.sport } : {}),
+            ...(payload.venue !== undefined ? { venue: payload.venue } : {}),
+            ...(payload.takenAt !== undefined ? { takenAt: payload.takenAt } : {}),
+            ...(payload.credit !== undefined ? { credit: payload.credit } : {}),
+            imageUrl,
+            publicId,
+        },
+    });
+
+    if (oldPublicIdToDelete && oldPublicIdToDelete !== publicId) {
+        await safeDeleteImage(oldPublicIdToDelete, { photoId: id });
+    }
+
+    return updated;
 };
 
 const deletePhoto = async (id: string) => {
@@ -535,6 +777,150 @@ const createVideo = async (
     });
 };
 
+const updateVideo = async (
+    id: string,
+    payload: {
+        title?: string;
+        titleRu?: string;
+        summary?: string;
+        summaryRu?: string;
+        sport?: string;
+        sourceType?: VideoSourceType;
+        youtubeUrl?: string;
+        duration?: string;
+        venue?: string;
+    },
+    files?: {
+        video?: Express.Multer.File[];
+        thumbnail?: Express.Multer.File[];
+    }
+) => {
+    const existing = await prisma.videoDispatch.findUnique({ where: { id } });
+    if (!existing) {
+        throw new AppError(status.NOT_FOUND, "Video dispatch not found");
+    }
+
+    if (payload.sport) {
+        await categoryService.ensureCategoryExists(payload.sport, CategoryType.SPORT);
+    }
+
+    const nextSourceType = payload.sourceType ?? existing.sourceType;
+    const thumbFile = files?.thumbnail?.[0];
+    const videoFile = files?.video?.[0];
+
+    let thumbnailUrl = existing.thumbnailUrl;
+    let thumbPublicId = existing.thumbPublicId;
+    let oldThumbToDelete: string | null = null;
+
+    if (thumbFile) {
+        const uploadedThumb = await cloudinaryUtils.uploadBufferToCloudinary(
+            thumbFile.buffer,
+            "videos/thumbnails",
+            "image",
+            { mimetype: thumbFile.mimetype }
+        );
+        oldThumbToDelete =
+            existing.thumbPublicId ||
+            (existing.thumbnailUrl && existing.thumbnailUrl.includes("cloudinary.com")
+                ? cloudinaryUtils.extractPublicIdFromUrl(existing.thumbnailUrl)
+                : null);
+        thumbnailUrl = uploadedThumb.secure_url;
+        thumbPublicId = uploadedThumb.public_id;
+    }
+
+    let videoUrl = existing.videoUrl;
+    let youtubeId = existing.youtubeId;
+    let publicId = existing.publicId;
+    let duration = existing.duration;
+    let oldVideoToDelete: string | null = null;
+
+    if (nextSourceType === VideoSourceType.YOUTUBE) {
+        const resolvedYoutubeId = payload.youtubeUrl
+            ? extractYouTubeId(payload.youtubeUrl)
+            : existing.sourceType === VideoSourceType.YOUTUBE
+              ? existing.youtubeId
+              : null;
+
+        if (!resolvedYoutubeId) {
+            throw new AppError(status.BAD_REQUEST, "Valid YouTube video URL is required");
+        }
+
+        const youtubeChanged =
+            existing.sourceType !== VideoSourceType.YOUTUBE ||
+            resolvedYoutubeId !== existing.youtubeId;
+
+        if (existing.sourceType === VideoSourceType.UPLOAD) {
+            oldVideoToDelete =
+                existing.publicId || cloudinaryUtils.extractPublicIdFromUrl(existing.videoUrl);
+        }
+
+        youtubeId = resolvedYoutubeId;
+        videoUrl = `https://www.youtube.com/watch?v=${resolvedYoutubeId}`;
+        publicId = null;
+
+        if (!thumbFile && (!thumbnailUrl || (youtubeChanged && thumbnailUrl.includes("i.ytimg.com")))) {
+            thumbnailUrl = `https://i.ytimg.com/vi/${resolvedYoutubeId}/hqdefault.jpg`;
+        }
+
+        if (payload.duration?.trim()) {
+            duration = payload.duration.trim();
+        } else if (youtubeChanged) {
+            duration = (await fetchYouTubeDuration(resolvedYoutubeId)) || existing.duration || "00:00";
+        }
+    } else {
+        if (videoFile) {
+            const uploadedVideo = await cloudinaryUtils.uploadBufferToCloudinary(
+                videoFile.buffer,
+                "videos",
+                "video"
+            );
+            if (existing.sourceType === VideoSourceType.UPLOAD) {
+                oldVideoToDelete =
+                    existing.publicId || cloudinaryUtils.extractPublicIdFromUrl(existing.videoUrl);
+            }
+            videoUrl = uploadedVideo.secure_url;
+            publicId = uploadedVideo.public_id;
+            youtubeId = null;
+            duration = payload.duration?.trim() || formatVideoDuration(uploadedVideo.duration);
+        } else if (existing.sourceType !== VideoSourceType.UPLOAD) {
+            throw new AppError(
+                status.BAD_REQUEST,
+                "Video file is required when switching to upload source"
+            );
+        } else if (payload.duration?.trim()) {
+            duration = payload.duration.trim();
+        }
+    }
+
+    const updated = await prisma.videoDispatch.update({
+        where: { id },
+        data: {
+            ...(payload.title !== undefined ? { title: payload.title } : {}),
+            ...(payload.titleRu !== undefined ? { titleRu: payload.titleRu } : {}),
+            ...(payload.summary !== undefined ? { summary: payload.summary } : {}),
+            ...(payload.summaryRu !== undefined ? { summaryRu: payload.summaryRu } : {}),
+            ...(payload.sport !== undefined ? { sport: payload.sport } : {}),
+            ...(payload.venue !== undefined ? { venue: payload.venue } : {}),
+            sourceType: nextSourceType,
+            videoUrl,
+            youtubeId,
+            publicId,
+            duration,
+            thumbnailUrl,
+            thumbPublicId,
+        },
+    });
+
+    if (oldVideoToDelete && oldVideoToDelete !== publicId) {
+        await cloudinaryUtils.deleteFromCloudinary(oldVideoToDelete, "video").catch(() => undefined);
+    }
+    if (oldThumbToDelete && oldThumbToDelete !== thumbPublicId) {
+        await cloudinaryUtils.deleteFromCloudinary(oldThumbToDelete, "image").catch(() => undefined);
+    }
+
+    return updated;
+};
+
 const deleteVideo = async (id: string) => {
     const existing = await prisma.videoDispatch.findUnique({ where: { id } });
     if (!existing) {
@@ -648,13 +1034,16 @@ export const journalService = {
     getArticles,
     getArticleBySlug,
     createArticle,
+    updateArticle,
     deleteArticle,
     getPhotos,
     createPhoto,
+    updatePhoto,
     deletePhoto,
     getVideos,
     getYouTubeMeta,
     createVideo,
+    updateVideo,
     deleteVideo,
     getBio,
     updateBio,
