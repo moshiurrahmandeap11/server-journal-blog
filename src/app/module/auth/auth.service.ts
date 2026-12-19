@@ -15,6 +15,8 @@ import {
     ISafeUser,
 } from "./auth.interface";
 import { acquireRefreshLock, getRotatedToken, storeRotatedToken } from "./auth.utils";
+import { computeUserPermissions } from "../rbac/rbac.constants";
+import { IRequestUserCustomRole } from "../../interfaces/requestUser.interface";
 
 const userSafeSelect = {
     id: true,
@@ -25,9 +27,52 @@ const userSafeSelect = {
     status: true,
     avatar: true,
     bio: true,
+    customRole: {
+        select: {
+            id: true,
+            slug: true,
+            name: true,
+            permissions: true,
+        },
+    },
     createdAt: true,
     updatedAt: true,
 } as const;
+
+type SelectedSafeUser = {
+    id: string;
+    name: string;
+    username: string;
+    email: string;
+    role: Role;
+    status: UserStatus;
+    avatar: string | null;
+    bio: string | null;
+    customRole: IRequestUserCustomRole | null;
+    createdAt: Date;
+    updatedAt: Date;
+};
+
+const formatSafeUser = (user: SelectedSafeUser): ISafeUser => {
+    const customRole = user.customRole ?? null;
+    const permissions = computeUserPermissions(user.role, customRole);
+
+    return {
+        id: user.id,
+        name: user.name,
+        username: user.username,
+        email: user.email,
+        role: user.role,
+        status: user.status,
+        avatar: user.avatar,
+        bio: user.bio,
+        customRole,
+        permissions,
+        canAccessAdmin: user.role === Role.admin || permissions.length > 0,
+        createdAt: user.createdAt,
+        updatedAt: user.updatedAt,
+    };
+};
 
 const buildTokenPayload = (user: ISafeUser) => ({
     userId: user.id,
@@ -95,10 +140,12 @@ const registerUser = async (payload: IRegisterPayload, meta?: IAuthMeta) => {
         select: userSafeSelect,
     });
 
-    const { accessToken, refreshToken } = await createSessionTokens(user, meta);
+    const safeUser = formatSafeUser(user);
+
+    const { accessToken, refreshToken } = await createSessionTokens(safeUser, meta);
 
     return {
-        user,
+        user: safeUser,
         accessToken,
         refreshToken,
     };
@@ -111,6 +158,16 @@ const loginUser = async (payload: ILoginPayload, meta?: IAuthMeta) => {
         where: {
             OR: [{ email: rawIdentifier }, { username: rawIdentifier }],
         },
+        include: {
+            customRole: {
+                select: {
+                    id: true,
+                    slug: true,
+                    name: true,
+                    permissions: true,
+                },
+            },
+        },
     });
 
     if (!user || user.isDeleted || user.status !== UserStatus.ACTIVE) {
@@ -122,18 +179,7 @@ const loginUser = async (payload: ILoginPayload, meta?: IAuthMeta) => {
         throw new AppError(status.UNAUTHORIZED, "Invalid credentials");
     }
 
-    const safeUser: ISafeUser = {
-        id: user.id,
-        name: user.name,
-        username: user.username,
-        email: user.email,
-        role: user.role,
-        status: user.status,
-        avatar: user.avatar,
-        bio: user.bio,
-        createdAt: user.createdAt,
-        updatedAt: user.updatedAt,
-    };
+    const safeUser = formatSafeUser(user);
 
     const { accessToken, refreshToken } = await createSessionTokens(safeUser, meta);
 
@@ -154,7 +200,7 @@ const getMe = async (userId: string) => {
         throw new AppError(status.NOT_FOUND, "User not found");
     }
 
-    return user;
+    return formatSafeUser(user);
 };
 
 const refreshUserToken = async (refreshToken: string) => {
@@ -203,24 +249,23 @@ const refreshUserToken = async (refreshToken: string) => {
 
         const user = await prisma.user.findUnique({
             where: { id: userId },
+            include: {
+                customRole: {
+                    select: {
+                        id: true,
+                        slug: true,
+                        name: true,
+                        permissions: true,
+                    },
+                },
+            },
         });
 
         if (!user || user.isDeleted || user.status !== UserStatus.ACTIVE) {
             throw new AppError(status.UNAUTHORIZED, "User account is inactive or deleted");
         }
 
-        const safeUser: ISafeUser = {
-            id: user.id,
-            name: user.name,
-            username: user.username,
-            email: user.email,
-            role: user.role,
-            status: user.status,
-            avatar: user.avatar,
-            bio: user.bio,
-            createdAt: user.createdAt,
-            updatedAt: user.updatedAt,
-        };
+        const safeUser = formatSafeUser(user);
 
         const jwtPayload = buildTokenPayload(safeUser);
         const newAccessToken = tokenUtils.getAccessToken(jwtPayload);
@@ -353,7 +398,7 @@ const updateAvatar = async (userId: string, file?: Express.Multer.File) => {
         await cloudinaryUtils.deleteFromCloudinary(oldPublicId, "image").catch(() => undefined);
     }
 
-    return updatedUser;
+    return formatSafeUser(updatedUser);
 };
 
 const removeAvatar = async (userId: string) => {
@@ -381,7 +426,7 @@ const removeAvatar = async (userId: string) => {
         await cloudinaryUtils.deleteFromCloudinary(oldPublicId, "image").catch(() => undefined);
     }
 
-    return updatedUser;
+    return formatSafeUser(updatedUser);
 };
 
 export const authService = {
